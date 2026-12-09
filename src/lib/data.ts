@@ -36,6 +36,15 @@ export const education = {
   ],
 };
 
+// ---- awards ----
+
+export type Award = { contest: string; year: string; honour: string };
+
+export const awards: Award[] = [
+  { contest: "Euclid Mathematics Contest", year: "2024", honour: "Certificate of Distinction · Top 10%" },
+  { contest: "Canadian Senior Mathematics Contest (CSMC)", year: "2024", honour: "Certificate of Distinction" },
+];
+
 // ---- work ----
 
 export type Experience = {

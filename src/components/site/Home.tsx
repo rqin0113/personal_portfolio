@@ -5,6 +5,7 @@ import {
   profile,
   experience,
   projects,
+  awards,
   hobbies,
   music,
   quotes,
@@ -22,6 +23,7 @@ const SHOW_PERSONAL = false;
 const NAV = [
   { id: "experience", label: "Experience" },
   { id: "projects", label: "Projects" },
+  { id: "awards", label: "Awards" },
   ...(SHOW_PERSONAL ? [{ id: "personal", label: "Personal" }] : []),
 ];
 
@@ -39,6 +41,7 @@ export function Home() {
         <Hero />
         <Experience />
         <Projects />
+        <Awards />
         {SHOW_PERSONAL && <Personal onOpenPhotos={() => setPhotoOpen(true)} />}
       </main>
 
@@ -367,6 +370,31 @@ function ProjectCard({ p }: { p: Project }) {
         ))}
       </div>
     </article>
+  );
+}
+
+function Awards() {
+  return (
+    <Section id="awards" title="Awards">
+      <ul className="space-y-4">
+        {awards.map((a) => (
+          <li
+            key={a.contest}
+            className="grid gap-1 sm:grid-cols-[9.5rem_1fr] sm:gap-6"
+          >
+            <div className="pt-0.5 font-mono text-[12px] uppercase tracking-wide text-mist-400">
+              {a.year}
+            </div>
+            <div>
+              <h3 className="text-[16.5px] font-medium text-mist-900">
+                {a.contest}
+              </h3>
+              <p className="mt-0.5 text-[13.5px] text-mist-500">{a.honour}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </Section>
   );
 }
 

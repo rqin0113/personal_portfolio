@@ -22,11 +22,11 @@ const grotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
-  title: `${profile.name} — ${profile.role}`,
-  description: profile.tagline,
+  title: profile.name,
+  description: profile.intro[0],
   openGraph: {
-    title: `${profile.name} — ${profile.role}`,
-    description: profile.tagline,
+    title: profile.name,
+    description: profile.intro[0],
     type: "website",
   },
 };
