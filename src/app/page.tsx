@@ -1,5 +1,5 @@
-import { Shell } from "@/components/terminal/Shell";
+import { Home } from "@/components/site/Home";
 
-export default function Home() {
-  return <Shell />;
+export default function Page() {
+  return <Home />;
 }

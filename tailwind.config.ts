@@ -22,6 +22,26 @@ const config: Config = {
           300: "#9aa0b0",
           400: "#6c7385",
         },
+        // calm palette for the main site
+        mist: {
+          50: "#fbfaf7",
+          100: "#efede6",
+          200: "#e4e1d8",
+          300: "#d0ccc1",
+          400: "#a29f95",
+          500: "#7e7b72",
+          600: "#625f58",
+          700: "#4c4a44",
+          800: "#3a3935",
+          900: "#2b2a27",
+        },
+        sage: {
+          100: "#e4ece5",
+          200: "#cfdfd3",
+          500: "#6a8c7b",
+          600: "#557767",
+          700: "#476657",
+        },
         accent: {
           cyan: "#5eead4",
           violet: "#a78bfa",

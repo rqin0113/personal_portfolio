@@ -33,8 +33,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#05060a",
-  colorScheme: "dark",
+  themeColor: "#fafaf7",
+  colorScheme: "light",
 };
 
 export default function RootLayout({
@@ -47,11 +47,7 @@ export default function RootLayout({
       lang="en"
       className={`${inter.variable} ${jetbrains.variable} ${grotesk.variable}`}
     >
-      <body className="bg-[var(--bg)] text-bone-100 antialiased">
-        <div className="desktop-bg min-h-[100svh] p-0 sm:p-5 lg:p-7">
-          {children}
-        </div>
-      </body>
+      <body className="antialiased">{children}</body>
     </html>
   );
 }

@@ -2,25 +2,36 @@
 
 export const profile = {
   name: "Riza Qin",
+  // drop a photo in /public (e.g. /headshot.jpg) and set the path here
+  headshot: "/headshot.jpg" as string,
+  currently: [
+    "building the CxC hackathon website",
+    "learning AI agent development",
+  ],
   role: "Software Developer | AI Engineer | Data Scientist",
   location: "Waterloo/Toronto, ON",
-  status: "Seeking Fall 2026 Co-op Internships",
   email: "r32qin@uwaterloo.ca",
   github: "github.com/rqin0113",
   linkedin: "linkedin.com/in/riza-qin",
   tagline: "full-stack · applied AI · data — shipping real things",
+  // phrases in the intro that get the marker highlight
+  introHighlight: ["University of Waterloo", "Computer Science & Finance"],
+  intro: [
+    "I'm a second-year University of Waterloo student majoring in Computer Science & Finance, with Joint Honours in Statistics. I've worked across full-stack development, applied AI, and machine learning.",
+  ],
 };
 
 // ---- academics ----
 
 export const education = {
   school: "University of Waterloo",
-  degree: "Bachelor of Mathematics",
+  degree: "Computer Science and Finance; Joint Honours in Statistics",
   period: "Sep 2025 — Apr 2030",
-  gpa: "89.2%",
+  gpa: "87%",
   coursework: [
+    "Python (91%)",
     "Data Structures & Algorithms",
-    "Introduction to Python (91%)",
+    "Object-Oriented Software Development",
     "Probability & Statistics",
   ],
 };
@@ -29,37 +40,53 @@ export const education = {
 
 export type Experience = {
   company: string;
+  companyUrl?: string;
   role: string;
   period: string;
   location: string;
   summary: string;
   bullets: string[];
+  // phrases inside the bullets that become links
+  links?: { text: string; href: string }[];
 };
 
 export const experience: Experience[] = [
   {
-    company: "Waterloo Data Science Club",
-    role: "Software Developer",
-    period: "Apr 2026 — Present",
+    company: "OpenText",
+    role: "Software Engineer Intern",
+    period: "Sep 2026 — Dec 2026",
     location: "Waterloo, ON",
     summary:
-      "Building scalable frontend features and dynamic UI components for one of the largest academic clubs on campus.",
+      "Built automated performance and integration workflows for OpenText Content Server.",
     bullets: [
-      "Develop and maintain web features supporting 300+ members and large-scale student events.",
-      "Build interactive interfaces (event pages, registration flows) using React, TypeScript, and Next.js, with a focus on responsive design and state management.",
-      "Contribute to the optimization of the annual CxC hackathon site — improving usability for 750+ applicants.",
+      "Developed automated JavaScript workflows using LoadRunner DevWeb, implementing HTTP requests, session token extraction, and response validation for Content Server authentication, search, and document retrieval.",
+      "Tested end-to-end interactions across a distributed multi-VM architecture, involving Content Server frontend and backend services, OTDS authentication, and a Microsoft SQL Server database.",
     ],
   },
   {
-    company: "University of Waterloo",
-    role: "Mathematics Researcher",
-    period: "Dec 2025 — Mar 2026",
+    company: "Waterloo Data Science Club",
+    companyUrl: "https://www.uwdatascience.ca/",
+    role: "Vice President of Development",
+    period: "Nov 2026 — Present",
     location: "Waterloo, ON",
     summary:
-      "Researched Helly's Theorem under Dr. Mathieu Rundström — intersection properties in high-dimensional geometry with applications to optimization.",
+      "Leading the development team behind the club's web platforms, serving 300+ members and 750+ hackathon applicants.",
     bullets: [
-      "Studied intersection structure in high-dimensional convex sets, connecting classical results to modern optimization problems.",
-      "Delivered a formal research presentation to faculty and graduate students in the Department of Combinatorics & Optimization, fielding technical questions on the proof.",
+      "Lead a 10-member development team, overseeing technical projects, coordinating developer contributions, and collaborating with other subteams, including Events and Design, to deliver club initiatives.",
+      "Develop full-stack applications for club initiatives, including DSC Hunt and the annual CxC hackathon website, using TypeScript, JavaScript, Next.js, Python, and SQL.",
+    ],
+    links: [{ text: "DSC Hunt", href: "https://dsc-hunt.uwdatascience.ca/" }],
+  },
+  {
+    company: "WAT.ai",
+    role: "Machine Learning Engineer",
+    period: "Apr 2026 — Dec 2026",
+    location: "Waterloo, ON",
+    summary:
+      "Built ML-corrected weather forecasting tools and a platform for evaluating numerical weather prediction models.",
+    bullets: [
+      "Developed a weather forecast evaluation platform comparing HRRR, ECMWF, and other numerical weather prediction models using RMSE against real-world observations from Waterloo and Toronto Pearson Airport.",
+      "Integrated trained CNN-LSTM and LSTM bias correction models to improve temperature and wind forecasts, building a React/JavaScript interface to visualize model performance and ML-corrected predictions.",
     ],
   },
 ];
@@ -82,8 +109,32 @@ export type Project = {
 
 export const projects: Project[] = [
   {
-    id: "socialscript",
+    id: "easyonboard",
     index: "P-01",
+    name: "EasyOnboard",
+    status: "shipped",
+    year: "2026",
+    tagline: "AI onboarding assistant that answers setup questions straight from internal docs.",
+    problem:
+      "New hires lose days digging through scattered documentation to figure out tool setup and access prerequisites — and generic chatbots hallucinate answers that aren't grounded in the company's actual docs.",
+    approach:
+      "Built a RAG pipeline with hybrid retrieval combining BM25 and TF-IDF cosine similarity, with configurable ranking weights and tool-specific filtering. The OpenAI API is served through FastAPI to generate documentation-grounded answers with source citations, and LangGraph-based troubleshooting workflows guide users through setup diagnostics.",
+    outcome:
+      "An enterprise onboarding assistant that cites its sources, falls back gracefully on unsupported or incomplete information, and identifies documented access prerequisites.",
+    metrics: [
+      { label: "retrieval", value: "BM25 + TF-IDF" },
+      { label: "workflows", value: "LangGraph" },
+      { label: "service", value: "FastAPI" },
+    ],
+    stack: ["Python", "FastAPI", "RAG", "LangChain", "LangGraph", "OpenAI API"],
+    links: [
+      { label: "GitHub", href: "https://github.com/rqin0113/EasyOnboard" },
+    ],
+    accent: "lime",
+  },
+  {
+    id: "socialscript",
+    index: "P-02",
     name: "SocialScript",
     status: "shipped",
     year: "2026",
@@ -93,7 +144,7 @@ export const projects: Project[] = [
     approach:
       "Built a Gemini 2.5–driven dialogue engine that generates adaptive workplace scenarios, paired with a FastAPI orchestration layer that runs prompt-engineered agents and ElevenLabs TTS for voice. An AI feedback loop replays each interaction with structured behavioral notes; a journaling layer captures reflection signals that personalize the next scenario.",
     outcome:
-      "Submitted to Hack The Globe with an end-to-end product: live conversational simulation, voice playback, structured feedback, and a sensory-aware UI tuned for low-anxiety learning.",
+      "Submitted to Hack The Globe with an end-to-end product enabling practice of 10+ workplace communication scenarios: multi-turn conversational simulation, real-time voice interaction, and structured feedback for reflection.",
     metrics: [
       { label: "model", value: "Gemini 2.5" },
       { label: "voice", value: "ElevenLabs" },
@@ -101,36 +152,36 @@ export const projects: Project[] = [
     ],
     stack: ["React", "TypeScript", "FastAPI", "Gemini API", "ElevenLabs"],
     links: [
+      { label: "Devpost", href: "https://devpost.com/software/socialscript" },
       { label: "GitHub", href: "https://github.com/ryanwng/Hack_The_Globe" },
     ],
     accent: "cyan",
   },
   {
-    id: "curling",
-    index: "P-02",
-    name: "Curling Shot Advisor",
-    status: "shipped",
-    year: "2026",
-    tagline: "AI decision support for real-time curling strategy.",
+    id: "helly",
+    index: "P-03",
+    name: "Research on Helly's Theorem",
+    status: "research",
+    year: "2025–26",
+    tagline: "Intersection properties in high-dimensional geometry and their applications to optimization.",
     problem:
-      "Curling strategy is famously hard to teach — every shot depends on stone positions, score, end count, and opponent tendencies. Beginners want a coach in the moment; coaches want a tool that mirrors their reasoning, not a black box.",
+      "Helly's Theorem characterizes when a family of convex sets shares a common point — a deceptively simple statement with deep consequences for high-dimensional geometry and optimization.",
     approach:
-      "Built a two-layer engine combining rule-based strategy matching with heuristic decision logic to simulate expert shot selection. Stone layouts are captured on an HTML5 Canvas frontend and analyzed by a FastAPI service that runs spatial reasoning over the position graph in real time.",
+      "Conducted research under the supervision of Dr. Mathieu Rundström (Dec 2025 – Apr 2026), studying intersection structure in high-dimensional convex sets and connecting classical results to modern optimization problems.",
     outcome:
-      "Generates contextual shot recommendations from live game state — usable as a teaching aid or a sparring partner during practice.",
+      "Delivered a research presentation on Helly's Theorem and its applications to optimization.",
     metrics: [
-      { label: "engine", value: "2-layer" },
-      { label: "render", value: "Canvas" },
-      { label: "service", value: "FastAPI" },
+      { label: "field", value: "discrete geometry" },
+      { label: "focus", value: "optimization" },
     ],
-    stack: ["Python", "FastAPI", "JavaScript", "HTML5 Canvas"],
+    stack: ["Discrete Geometry", "Optimization"],
     links: [
       {
-        label: "GitHub",
-        href: "https://github.com/rqin0113/Curling-Shot-Advisor",
+        label: "Presentation",
+        href: "https://uwaterloo.ca/women-in-mathematics/sites/default/files/uploads/documents/co-4-w26-drp-slides_1.pdf",
       },
     ],
-    accent: "violet",
+    accent: "amber",
   },
 ];
 
