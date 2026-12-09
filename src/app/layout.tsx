@@ -24,7 +24,6 @@ const grotesk = Space_Grotesk({
 export const metadata: Metadata = {
   title: `${profile.name} — ${profile.role}`,
   description: profile.tagline,
-  metadataBase: new URL("https://example.com"),
   openGraph: {
     title: `${profile.name} — ${profile.role}`,
     description: profile.tagline,
