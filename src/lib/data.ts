@@ -8,6 +8,8 @@ export const profile = {
     "building the CxC hackathon website",
     "learning AI agent development",
   ],
+  // phrases in "currently" that become links
+  currentlyLinks: [{ text: "CxC", href: "https://cxc.uwdatascience.ca/" }],
   role: "Software Developer | AI Engineer | Data Scientist",
   location: "Waterloo/Toronto, ON",
   email: "r32qin@uwaterloo.ca",
@@ -15,10 +17,15 @@ export const profile = {
   linkedin: "linkedin.com/in/riza-qin",
   tagline: "full-stack · applied AI · data — shipping real things",
   // phrases in the intro that get the marker highlight
-  introHighlight: ["University of Waterloo", "Computer Science & Finance"],
+  introHighlight: ["University of Waterloo", "Computer Science & Finance", "Statistics"],
   intro: [
-    "I'm a second-year University of Waterloo student majoring in Computer Science & Finance, with Joint Honours in Statistics. I've worked across full-stack development, applied AI, and machine learning.",
+    "I'm a second-year University of Waterloo student studying Computer Science & Finance with Joint Honours in Statistics.",
+
+    "I've worked across full-stack development, applied AI, and machine learning.",
+
+    "Outside of work, you can usually find me curling at Granite Curling Club, exploring new restaurants around KW and the GTA, or working on a new side project.",
   ],
+
 };
 
 // ---- academics ----
@@ -30,7 +37,7 @@ export const education = {
   gpa: "87%",
   coursework: [
     "Python (91%)",
-    "Data Structures & Algorithms",
+    "Data Structures and Algorithms",
     "Object-Oriented Software Development",
     "Probability & Statistics",
   ],
@@ -54,6 +61,8 @@ export type Experience = {
   period: string;
   location: string;
   summary: string;
+  // small line shown under the summary (e.g. hours / term)
+  note?: string;
   bullets: string[];
   // phrases inside the bullets that become links
   links?: { text: string; href: string }[];
@@ -84,7 +93,10 @@ export const experience: Experience[] = [
       "Lead a 10-member development team, overseeing technical projects, coordinating developer contributions, and collaborating with other subteams, including Events and Design, to deliver club initiatives.",
       "Develop full-stack applications for club initiatives, including DSC Hunt and the annual CxC hackathon website, using TypeScript, JavaScript, Next.js, Python, and SQL.",
     ],
-    links: [{ text: "DSC Hunt", href: "https://dsc-hunt.uwdatascience.ca/" }],
+    links: [
+      { text: "DSC Hunt", href: "https://dsc-hunt.uwdatascience.ca/" },
+      { text: "CxC", href: "https://cxc.uwdatascience.ca/" },
+    ],
   },
   {
     company: "WAT.ai",
@@ -96,6 +108,42 @@ export const experience: Experience[] = [
     bullets: [
       "Developed a weather forecast evaluation platform comparing HRRR, ECMWF, and other numerical weather prediction models using RMSE against real-world observations from Waterloo and Toronto Pearson Airport.",
       "Integrated trained CNN-LSTM and LSTM bias correction models to improve temperature and wind forecasts, building a React/JavaScript interface to visualize model performance and ML-corrected predictions.",
+    ],
+  },
+];
+
+// ---- teaching & academic ----
+
+export const teaching: Experience[] = [
+  {
+    company: "School of Accounting and Finance",
+    role: "Course Assistant",
+    period: "Dec 2026 — Present",
+    location: "Waterloo, ON",
+    summary:
+      "Supporting AFM 382 through in-person participation tracking and course administration.",
+    bullets: [],
+  },
+];
+
+// homepage research section (the terminal view lists research via `projects`)
+export const research: Experience[] = [
+  {
+    company: "University of Waterloo",
+    role: "Undergraduate Researcher",
+    period: "Dec 2025 — Apr 2026",
+    location: "Supervised by Dr. Mathieu Rundström",
+    summary:
+      "Studied Helly's Theorem: intersection properties in high-dimensional geometry and their applications to optimization.",
+    bullets: [
+      "Studied intersection structure in high-dimensional convex sets, connecting classical results to modern optimization problems.",
+      "Delivered a research presentation on Helly's Theorem and its applications to optimization.",
+    ],
+    links: [
+      {
+        text: "research presentation",
+        href: "https://uwaterloo.ca/women-in-mathematics/sites/default/files/uploads/documents/co-4-w26-drp-slides_1.pdf",
+      },
     ],
   },
 ];
@@ -242,6 +290,40 @@ export const skills: Skill[] = [
       { name: "Pandas", level: 0.9 },
       { name: "NumPy", level: 0.9 },
       { name: "Matplotlib", level: 0.8 },
+    ],
+  },
+];
+
+// homepage skills section — grouped tags (the terminal `skills` command uses `skills` above)
+export type SkillGroup = { group: string; items: string[] };
+
+export const skillGroups: SkillGroup[] = [
+  {
+    group: "Software Engineering",
+    items: [
+      "Python",
+      "C/C++",
+      "SQL",
+      "JavaScript/TypeScript",
+      "Linux",
+      "Git",
+      "REST APIs",
+      "React",
+      "FastAPI",
+    ],
+  },
+  {
+    group: "AI/ML",
+    items: [
+      "PyTorch",
+      "Pandas",
+      "NumPy",
+      "Scikit-learn",
+      "LLM APIs",
+      "RAG",
+      "LangChain",
+      "LangGraph",
+      "AI Agent Development",
     ],
   },
 ];

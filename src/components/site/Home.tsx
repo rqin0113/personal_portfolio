@@ -1,11 +1,15 @@
 "use client";
 
-import { ReactNode, useState } from "react";
+import { Fragment, ReactNode, useEffect, useState } from "react";
 import {
   profile,
   experience,
   projects,
   awards,
+  teaching,
+  research,
+  education,
+  skillGroups,
   hobbies,
   music,
   quotes,
@@ -22,7 +26,10 @@ const SHOW_PERSONAL = false;
 
 const NAV = [
   { id: "experience", label: "Experience" },
+  { id: "research", label: "Research" },
   { id: "projects", label: "Projects" },
+  { id: "academic", label: "Academic" },
+  { id: "skills", label: "Skills" },
   { id: "awards", label: "Awards" },
   ...(SHOW_PERSONAL ? [{ id: "personal", label: "Personal" }] : []),
 ];
@@ -40,7 +47,10 @@ export function Home() {
       <main className="mx-auto max-w-[44rem] px-6 pb-24">
         <Hero />
         <Experience />
+        <Research />
         <Projects />
+        <AcademicInvolvement />
+        <Skills />
         <Awards />
         {SHOW_PERSONAL && <Personal onOpenPhotos={() => setPhotoOpen(true)} />}
       </main>
@@ -53,14 +63,33 @@ export function Home() {
 // ---- chrome ----
 
 function Header() {
+  // show the name next to the logo once the page has been scrolled
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 80);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   return (
     <header className="sticky top-0 z-40 border-b border-mist-200/70 bg-[var(--paper)]/85 backdrop-blur">
       <div className="mx-auto flex h-14 max-w-[44rem] items-center justify-between px-6">
         <a
           href="#top"
-          className="font-display text-[15px] font-semibold tracking-tight text-mist-900"
+          aria-label={profile.name}
+          className="flex items-center gap-2.5 font-display text-[15px] font-semibold tracking-tight text-mist-900"
         >
-          {profile.name}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.png" alt="" width={32} height={32} className="h-8 w-8" />
+          <span
+            aria-hidden={!scrolled}
+            className={`whitespace-nowrap transition-all duration-300 ${
+              scrolled ? "translate-x-0 opacity-100" : "-translate-x-1 opacity-0"
+            }`}
+          >
+            {profile.name}
+          </span>
         </a>
         <nav className="hidden gap-6 sm:flex">
           {NAV.map((n) => (
@@ -193,7 +222,14 @@ function Hero() {
             {profile.name}
           </h1>
           <p className="mt-3 text-[16px] text-mist-500">
-            Currently {profile.currently.join(" and ")}.
+            Currently{" "}
+            {profile.currently.map((c, i) => (
+              <Fragment key={i}>
+                {i > 0 && " and "}
+                <Linked text={c} links={profile.currentlyLinks} />
+              </Fragment>
+            ))}
+            .
           </p>
         </div>
         <Headshot />
@@ -269,10 +305,17 @@ function ExperienceItem({ e }: { e: ExperienceEntry }) {
             e.company
           )}
         </h3>
-        <p className="mt-0.5 text-[13.5px] text-mist-500">{e.location}</p>
+        {e.location && (
+          <p className="mt-0.5 text-[13.5px] text-mist-500">{e.location}</p>
+        )}
         <p className="mt-3 text-[15px] leading-[1.7] text-mist-700">
           {e.summary}
         </p>
+        {e.note && (
+          <p className="mt-2 font-mono text-[12px] uppercase tracking-wide text-mist-400">
+            {e.note}
+          </p>
+        )}
         {open && (
           <ul className="mt-3 space-y-2">
             {e.bullets.map((b, j) => (
@@ -300,11 +343,106 @@ function ExperienceItem({ e }: { e: ExperienceEntry }) {
   );
 }
 
+function Subheading({ children }: { children: ReactNode }) {
+  return (
+    <h3 className="mb-5 flex items-center gap-3 text-[12px] font-medium uppercase tracking-wider text-mist-400">
+      {children}
+      <span aria-hidden className="h-px flex-1 bg-mist-200" />
+    </h3>
+  );
+}
+
+function AcademicInvolvement() {
+  return (
+    <Section id="academic" title="Academic Involvement">
+      <div className="space-y-12">
+        <div>
+          <Subheading>Relevant Coursework</Subheading>
+          <ul className="grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
+            {education.coursework.map((c) => (
+              <li
+                key={c}
+                className="relative pl-4 text-[15px] leading-[1.6] text-mist-700 before:absolute before:left-0 before:top-[0.65em] before:h-1.5 before:w-1.5 before:rounded-full before:bg-sage-500"
+              >
+                {c}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div>
+          <Subheading>Teaching Experience</Subheading>
+          <ol className="space-y-12">
+            {teaching.map((e) => (
+              <ExperienceItem key={e.company + e.role} e={e} />
+            ))}
+          </ol>
+        </div>
+      </div>
+    </Section>
+  );
+}
+
+// alternate tag styling per category so the groups are easy to tell apart
+const SKILL_STYLES = [
+  { dot: "bg-mist-500", tag: "border-mist-200 bg-mist-100 text-mist-700" },
+  { dot: "bg-sage-500", tag: "border-sage-200 bg-sage-100 text-sage-700" },
+];
+
+function Skills() {
+  return (
+    <Section id="skills" title="Skills">
+      <div className="grid gap-5 sm:grid-cols-2">
+        {skillGroups.map((g, i) => {
+          const style = SKILL_STYLES[i % SKILL_STYLES.length];
+          return (
+            <div
+              key={g.group}
+              className="rounded-xl border border-mist-200 bg-mist-50 p-5"
+            >
+              <h3 className="mb-4 flex items-center gap-2 text-[14.5px] font-medium text-mist-900">
+                <span aria-hidden className={`h-2 w-2 rounded-full ${style.dot}`} />
+                {g.group}
+              </h3>
+              <ul className="flex flex-wrap gap-1.5">
+                {g.items.map((s) => (
+                  <li
+                    key={s}
+                    className={`rounded-md border px-2 py-0.5 text-[13px] ${style.tag}`}
+                  >
+                    {s}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          );
+        })}
+      </div>
+    </Section>
+  );
+}
+
+// research entries also live in `projects` (status "research") so the terminal
+// view still lists them; the homepage shows them via `research` instead
+const otherProjects = projects.filter((p) => p.status !== "research");
+
+function Research() {
+  return (
+    <Section id="research" title="Research">
+      <ol className="space-y-12">
+        {research.map((e) => (
+          <ExperienceItem key={e.company + e.role} e={e} />
+        ))}
+      </ol>
+    </Section>
+  );
+}
+
 function Projects() {
   return (
     <Section id="projects" title="Projects">
       <div className="space-y-5">
-        {projects.map((p) => (
+        {otherProjects.map((p) => (
           <ProjectCard key={p.id} p={p} />
         ))}
       </div>
