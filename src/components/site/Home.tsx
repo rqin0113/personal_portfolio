@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, ReactNode, useEffect, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   profile,
   experience,
@@ -34,35 +35,132 @@ const NAV = [
   ...(SHOW_PERSONAL ? [{ id: "personal", label: "Personal" }] : []),
 ];
 
+// ---- intro animation ----
+// On first load the logo + name sit centered on a blank page, then fly to
+// their spots (header logo, hero heading) while the rest of the site fades in.
+
+const INTRO_HOLD_MS = 900; // how long the logo + name stay centered
+const INTRO_EASE = [0.65, 0, 0.35, 1] as const;
+const INTRO_MOVE = { duration: 0.9, ease: INTRO_EASE };
+
+// only play once per page load (not again on client-side remounts)
+let introPlayed = false;
+
+function useIntro() {
+  const reduceMotion = useReducedMotion();
+  const [intro, setIntro] = useState(() => !introPlayed);
+
+  useEffect(() => {
+    if (!intro) return;
+    introPlayed = true;
+    // skip if the user prefers less motion or the browser restored a scroll position
+    if (reduceMotion || window.scrollY > 0) {
+      setIntro(false);
+      return;
+    }
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const t = setTimeout(() => setIntro(false), INTRO_HOLD_MS);
+    return () => {
+      clearTimeout(t);
+      document.body.style.overflow = prevOverflow;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [intro]);
+
+  return intro;
+}
+
+/** Fades its children in once the intro finishes. */
+function Reveal({
+  show,
+  children,
+  className = "",
+  as: Tag = "div",
+}: {
+  show: boolean;
+  children: ReactNode;
+  className?: string;
+  as?: "div" | "nav";
+}) {
+  return (
+    <Tag
+      className={`transition-[opacity,transform] delay-150 duration-700 ease-out motion-reduce:transition-none ${
+        show ? "translate-y-0 opacity-100" : "translate-y-2.5 opacity-0"
+      } ${className}`}
+    >
+      {children}
+    </Tag>
+  );
+}
+
+function IntroOverlay() {
+  return (
+    <div
+      aria-hidden
+      className="pointer-events-none fixed inset-0 z-50 flex flex-col items-center justify-center gap-6"
+    >
+      <motion.img
+        layoutId="intro-logo"
+        transition={INTRO_MOVE}
+        initial={{ opacity: 0, scale: 0.85 }}
+        animate={{ opacity: 1, scale: 1 }}
+        src="/logo.png"
+        alt=""
+        width={96}
+        height={96}
+        className="h-24 w-24"
+      />
+      <motion.span
+        layoutId="intro-name"
+        transition={INTRO_MOVE}
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="inline-block whitespace-nowrap font-display text-5xl font-semibold tracking-tight text-mist-900 sm:text-6xl"
+      >
+        {profile.name}
+      </motion.span>
+    </div>
+  );
+}
+
 export function Home() {
   const [photoOpen, setPhotoOpen] = useState(false);
+  const intro = useIntro();
 
   return (
     <div className="min-h-[100svh] bg-[var(--paper)] text-mist-800">
-      <Header />
+      {intro && <IntroOverlay />}
+      <Header intro={intro} />
       {SHOW_PERSONAL && (
         <PhotoRoll open={photoOpen} onClose={() => setPhotoOpen(false)} />
       )}
 
       <main className="mx-auto max-w-[44rem] px-6 pb-24">
-        <Hero />
-        <Experience />
-        <Research />
-        <Projects />
-        <AcademicInvolvement />
-        <Skills />
-        <Awards />
-        {SHOW_PERSONAL && <Personal onOpenPhotos={() => setPhotoOpen(true)} />}
+        <Hero intro={intro} />
+        <Reveal show={!intro}>
+          <Experience />
+          <Research />
+          <Projects />
+          <AcademicInvolvement />
+          <Skills />
+          <Awards />
+          {SHOW_PERSONAL && (
+            <Personal onOpenPhotos={() => setPhotoOpen(true)} />
+          )}
+        </Reveal>
       </main>
 
-      <Footer />
+      <Reveal show={!intro}>
+        <Footer />
+      </Reveal>
     </div>
   );
 }
 
 // ---- chrome ----
 
-function Header() {
+function Header({ intro }: { intro: boolean }) {
   // show the name next to the logo once the page has been scrolled
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
@@ -73,15 +171,32 @@ function Header() {
   }, []);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-mist-200/70 bg-[var(--paper)]/85 backdrop-blur">
+    <header
+      className={`sticky top-0 z-40 border-b backdrop-blur transition-colors duration-700 ${
+        intro
+          ? "border-transparent bg-transparent"
+          : "border-mist-200/70 bg-[var(--paper)]/85"
+      }`}
+    >
       <div className="mx-auto flex h-14 max-w-[44rem] items-center justify-between px-6">
         <a
           href="#top"
           aria-label={profile.name}
           className="flex items-center gap-2.5 font-display text-[15px] font-semibold tracking-tight text-mist-900"
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo.png" alt="" width={32} height={32} className="h-8 w-8" />
+          <span className="h-8 w-8 shrink-0">
+            {!intro && (
+              <motion.img
+                layoutId="intro-logo"
+                transition={INTRO_MOVE}
+                src="/logo.png"
+                alt=""
+                width={32}
+                height={32}
+                className="h-8 w-8"
+              />
+            )}
+          </span>
           <span
             aria-hidden={!scrolled}
             className={`whitespace-nowrap transition-all duration-300 ${
@@ -91,7 +206,7 @@ function Header() {
             {profile.name}
           </span>
         </a>
-        <nav className="hidden gap-6 sm:flex">
+        <Reveal show={!intro} as="nav" className="hidden gap-6 sm:flex">
           {NAV.map((n) => (
             <a
               key={n.id}
@@ -101,7 +216,7 @@ function Header() {
               {n.label}
             </a>
           ))}
-        </nav>
+        </Reveal>
       </div>
     </header>
   );
@@ -213,41 +328,58 @@ function Chip({ children }: { children: ReactNode }) {
 
 // ---- sections ----
 
-function Hero() {
+function Hero({ intro }: { intro: boolean }) {
   return (
     <section id="top" className="pb-14 pt-16 sm:pt-24">
       <div className="flex flex-col-reverse gap-6 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="font-display text-4xl font-semibold tracking-tight text-mist-900 sm:text-5xl">
-            {profile.name}
+            {intro ? (
+              // keeps the heading's space reserved while the intro plays
+              <span className="invisible">{profile.name}</span>
+            ) : (
+              <motion.span
+                layoutId="intro-name"
+                transition={INTRO_MOVE}
+                className="inline-block"
+              >
+                {profile.name}
+              </motion.span>
+            )}
           </h1>
-          <p className="mt-3 text-[16px] text-mist-500">
-            Currently{" "}
-            {profile.currently.map((c, i) => (
-              <Fragment key={i}>
-                {i > 0 && " and "}
-                <Linked text={c} links={profile.currentlyLinks} />
-              </Fragment>
-            ))}
-            .
-          </p>
+          <Reveal show={!intro}>
+            <p className="mt-3 text-[16px] text-mist-500">
+              Currently{" "}
+              {profile.currently.map((c, i) => (
+                <Fragment key={i}>
+                  {i > 0 && " and "}
+                  <Linked text={c} links={profile.currentlyLinks} />
+                </Fragment>
+              ))}
+              .
+            </p>
+          </Reveal>
         </div>
-        <Headshot />
+        <Reveal show={!intro} className="shrink-0">
+          <Headshot />
+        </Reveal>
       </div>
 
-      <div className="mt-5 space-y-4 text-[16.5px] leading-[1.75] text-mist-700">
-        {profile.intro.map((p, i) => (
-          <p key={i}>
-            <Highlighted text={p} phrases={profile.introHighlight} />
-          </p>
-        ))}
-      </div>
+      <Reveal show={!intro}>
+        <div className="mt-5 space-y-4 text-[16.5px] leading-[1.75] text-mist-700">
+          {profile.intro.map((p, i) => (
+            <p key={i}>
+              <Highlighted text={p} phrases={profile.introHighlight} />
+            </p>
+          ))}
+        </div>
 
-      <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-[14.5px]">
-        <ExtLink href={ext(profile.github)}>GitHub</ExtLink>
-        <ExtLink href={ext(profile.linkedin)}>LinkedIn</ExtLink>
-        <ExtLink href={`mailto:${profile.email}`}>{profile.email}</ExtLink>
-      </div>
+        <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-[14.5px]">
+          <ExtLink href={ext(profile.github)}>GitHub</ExtLink>
+          <ExtLink href={ext(profile.linkedin)}>LinkedIn</ExtLink>
+          <ExtLink href={`mailto:${profile.email}`}>{profile.email}</ExtLink>
+        </div>
+      </Reveal>
     </section>
   );
 }
