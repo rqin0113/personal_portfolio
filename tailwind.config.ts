@@ -22,26 +22,21 @@ const config: Config = {
           300: "#9aa0b0",
           400: "#6c7385",
         },
-        // calm palette for the main site
-        mist: {
-          50: "#fbfaf7",
-          100: "#efede6",
-          200: "#e4e1d8",
-          300: "#d0ccc1",
-          400: "#a29f95",
-          500: "#7e7b72",
-          600: "#625f58",
-          700: "#4c4a44",
-          800: "#3a3935",
-          900: "#2b2a27",
-        },
-        sage: {
-          100: "#e4ece5",
-          200: "#cfdfd3",
-          500: "#6a8c7b",
-          600: "#557767",
-          700: "#476657",
-        },
+        // calm palette for the main site; values live in globals.css so the
+        // light/dark theme can swap them
+        paper: "rgb(var(--paper) / <alpha-value>)",
+        mist: Object.fromEntries(
+          [50, 100, 200, 300, 400, 500, 600, 700, 800, 900].map((k) => [
+            k,
+            `rgb(var(--mist-${k}) / <alpha-value>)`,
+          ]),
+        ),
+        sage: Object.fromEntries(
+          [100, 200, 500, 600, 700].map((k) => [
+            k,
+            `rgb(var(--sage-${k}) / <alpha-value>)`,
+          ]),
+        ),
         accent: {
           cyan: "#5eead4",
           violet: "#a78bfa",
@@ -62,6 +57,7 @@ const config: Config = {
         flicker: "flicker 4s steps(5, end) infinite",
         "spin-slow": "spin 40s linear infinite",
         "fade-up": "fade-up 0.8s ease-out forwards",
+        "tab-in": "tab-in 0.25s ease-out",
         marquee: "marquee 30s linear infinite",
         blink: "blink 1.1s steps(2, start) infinite",
       },
@@ -83,6 +79,10 @@ const config: Config = {
           "50%": { opacity: "0.92" },
           "60%": { opacity: "1" },
           "70%": { opacity: "0.96" },
+        },
+        "tab-in": {
+          "0%": { opacity: "0", transform: "translateY(6px)" },
+          "100%": { opacity: "1", transform: "translateY(0)" },
         },
         "fade-up": {
           "0%": { opacity: "0", transform: "translateY(12px)" },

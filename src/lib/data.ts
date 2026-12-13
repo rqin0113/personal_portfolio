@@ -6,7 +6,6 @@ export const profile = {
   headshot: "/headshot.jpg" as string,
   currently: [
     "building the CxC hackathon website",
-    "learning AI agent development",
   ],
   // phrases in "currently" that become links
   currentlyLinks: [{ text: "CxC", href: "https://cxc.uwdatascience.ca/" }],
@@ -126,11 +125,23 @@ export const teaching: Experience[] = [
   },
 ];
 
-// homepage research section (the terminal view lists research via `projects`)
+// homepage research section
 export const research: Experience[] = [
   {
-    company: "University of Waterloo",
-    role: "Undergraduate Researcher",
+    company: "UWaterloo Women in Math (WiM)",
+    companyUrl: "https://uwaterloo.ca/women-in-mathematics/",
+    role: "Undergrad Researcher",
+    period: "Dec 2026 — Present",
+    location: "Supervised by Tea Fazio and Gaia Noseworthy",
+    summary: "Research project: Lean Mean Learning Machines.",
+    bullets: [
+      "Will study the mathematics and theory behind machine learning methods such as linear regression, decision trees, and neural networks, implementing them on real-world datasets, visualizing results, and analyzing when and why they fail.",
+    ],
+  },
+  {
+    company: "UWaterloo Women in Math (WiM)",
+    companyUrl: "https://uwaterloo.ca/women-in-mathematics/",
+    role: "Undergrad Researcher",
     period: "Dec 2025 — Apr 2026",
     location: "Supervised by Dr. Mathieu Rundström",
     summary:
@@ -161,6 +172,8 @@ export type Project = {
   metrics: { label: string; value: string }[];
   stack: string[];
   links?: { label: string; href: string }[];
+  // screenshot / demo shown in the project popup
+  image?: { src: string; alt: string; width: number; height: number };
   accent: "cyan" | "violet" | "lime" | "amber" | "rose";
 };
 
@@ -187,6 +200,12 @@ export const projects: Project[] = [
     links: [
       { label: "GitHub", href: "https://github.com/rqin0113/EasyOnboard" },
     ],
+    image: {
+      src: "/projects/easyonboard.png",
+      width: 1600,
+      height: 1028,
+      alt: "EasyOnboard overview: onboarding progress, next setup steps, tools and an AI assistant panel",
+    },
     accent: "lime",
   },
   {
@@ -212,6 +231,12 @@ export const projects: Project[] = [
       { label: "Devpost", href: "https://devpost.com/software/socialscript" },
       { label: "GitHub", href: "https://github.com/ryanwng/Hack_The_Globe" },
     ],
+    image: {
+      src: "/projects/socialscript.png",
+      width: 695,
+      height: 573,
+      alt: "SocialScript's Workplace map: walk between rooms and pick a social scenario to practice",
+    },
     accent: "cyan",
   },
   {

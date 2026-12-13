@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
 const PHOTOS = [
   "/gallery/pic1.jpg",
@@ -15,11 +16,28 @@ export function PhotoRoll({
   open: boolean;
   onClose: () => void;
 }) {
+  return (
+    <AnimatePresence>
+      {open && <PhotoViewer onClose={onClose} />}
+    </AnimatePresence>
+  );
+}
+
+function PhotoViewer({ onClose }: { onClose: () => void }) {
   const [idx, setIdx] = useState(0);
   const touchX = useRef<number | null>(null);
+  const reduceMotion = useReducedMotion();
+
+  // preload every photo so flipping through them doesn't flash
+  useEffect(() => {
+    PHOTOS.forEach((src) => {
+      new Image().src = src;
+    });
+  }, []);
 
   useEffect(() => {
-    if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
       else if (e.key === "ArrowRight")
@@ -28,16 +46,21 @@ export function PhotoRoll({
         setIdx((i) => (i - 1 + PHOTOS.length) % PHOTOS.length);
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
-
-  if (!open) return null;
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [onClose]);
 
   const next = () => setIdx((i) => (i + 1) % PHOTOS.length);
   const prev = () => setIdx((i) => (i - 1 + PHOTOS.length) % PHOTOS.length);
 
   return (
-    <div
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.2, ease: "easeOut" }}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm"
       onClick={onClose}
       onTouchStart={(e) => {
@@ -56,14 +79,22 @@ export function PhotoRoll({
       aria-modal="true"
       aria-label="photo viewer"
     >
-      <div
-        className="relative -rotate-1 bg-bone-50 p-3 pb-10 shadow-[0_20px_50px_rgba(0,0,0,0.6)]"
+      <motion.div
+        initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.96, rotate: -1 }}
+        animate={{ opacity: 1, y: 0, scale: 1, rotate: -1 }}
+        exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.97, rotate: -1 }}
+        transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+        className="relative bg-bone-50 p-3 pb-10 shadow-[0_20px_50px_rgba(0,0,0,0.6)]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <motion.img
+          key={idx}
           src={PHOTOS[idx]}
           alt={`photo ${idx + 1}`}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.2 }}
           className="block h-[60vh] max-h-[440px] w-auto max-w-[80vw] object-cover"
         />
         <div className="absolute bottom-2 left-0 right-0 text-center text-[11px] italic tracking-wide text-stone-600">
@@ -78,7 +109,7 @@ export function PhotoRoll({
         >
           ×
         </button>
-      </div>
+      </motion.div>
 
       <button
         type="button"
@@ -102,6 +133,6 @@ export function PhotoRoll({
       >
         ›
       </button>
-    </div>
+    </motion.div>
   );
 }
