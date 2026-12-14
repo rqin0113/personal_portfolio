@@ -237,16 +237,30 @@ function ProjectCard({ p }: { p: Project }) {
         {/* fixed-ratio thumbnail so cards line up whatever the screenshot's size */}
         <div className="relative aspect-[16/10] overflow-hidden border-b border-mist-200 bg-mist-100">
           {p.image ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={p.image.src}
-              alt={p.image.alt}
-              width={p.image.width}
-              height={p.image.height}
-              loading="lazy"
-              decoding="async"
-              className="h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none"
-            />
+            p.video ? (
+              <video
+                src={p.video}
+                poster={p.image.src}
+                aria-label={p.image.alt}
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="metadata"
+                className="h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none"
+              />
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={p.image.src}
+                alt={p.image.alt}
+                width={p.image.width}
+                height={p.image.height}
+                loading="lazy"
+                decoding="async"
+                className="h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none"
+              />
+            )
           ) : (
             <div className="flex h-full items-center justify-center font-display text-[20px] text-mist-400">
               {p.name}
@@ -301,7 +315,20 @@ function ProjectCard({ p }: { p: Project }) {
 function ProjectModal({ p, onClose }: { p: Project; onClose: () => void }) {
   return (
     <Modal label={p.name} onClose={onClose}>
-      {p.image && (
+      {p.image && p.video ? (
+        <video
+          src={p.video}
+          poster={p.image.src}
+          aria-label={p.image.alt}
+          width={p.image.width}
+          height={p.image.height}
+          autoPlay
+          muted
+          loop
+          playsInline
+          className="block h-auto w-full border-b border-mist-200"
+        />
+      ) : p.image && (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={p.image.src}
@@ -423,7 +450,7 @@ function Modal({
           type="button"
           aria-label="close"
           onClick={onClose}
-          className="absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full border border-mist-200 bg-paper/90 text-[18px] leading-none text-mist-600 transition-colors hover:text-mist-900"
+          className="absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full border border-mist-200 bg-paper/90 text-[18px] leading-none text-mist-600 outline-none transition-colors hover:text-mist-900 focus-visible:border-mist-400 focus-visible:ring-2 focus-visible:ring-mist-200"
         >
           ×
         </button>

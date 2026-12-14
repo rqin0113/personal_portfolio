@@ -180,6 +180,8 @@ export type Project = {
   links?: { label: string; href: string }[];
   // screenshot / demo shown in the project popup
   image?: { src: string; alt: string; width: number; height: number };
+  // optional looping demo clip; plays in place of the image, which becomes its poster
+  video?: string;
   accent: "cyan" | "violet" | "lime" | "amber" | "rose";
 };
 
@@ -238,6 +240,7 @@ export const projects: Project[] = [
       height: 1000,
       alt: "Weatherloo dashboard: HRRR CNN-corrected forecast for the Waterloo station, with current temperature, hourly forecast, precipitation and sunrise",
     },
+    video: "/projects/weatherloo.webm",
     accent: "cyan",
   },
   {
