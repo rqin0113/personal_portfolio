@@ -31,12 +31,6 @@ const config: Config = {
             `rgb(var(--mist-${k}) / <alpha-value>)`,
           ]),
         ),
-        sage: Object.fromEntries(
-          [100, 200, 500, 600, 700].map((k) => [
-            k,
-            `rgb(var(--sage-${k}) / <alpha-value>)`,
-          ]),
-        ),
         accent: {
           cyan: "#5eead4",
           violet: "#a78bfa",
@@ -47,8 +41,7 @@ const config: Config = {
       },
       fontFamily: {
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],
-        mono: ["var(--font-mono)", "ui-monospace", "monospace"],
-        display: ["var(--font-display)", "system-ui", "sans-serif"],
+        display: ["var(--font-display)", "Georgia", "serif"],
       },
       animation: {
         "grid-pan": "grid-pan 40s linear infinite",

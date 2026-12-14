@@ -9,188 +9,15 @@ import { Headshot } from "@/components/site/Headshot";
 const ext = (u: string) =>
   u.startsWith("http") ? u : `https://${u.replace(/^\/+/, "")}`;
 
-// ---- intro animation ----
-// On first load the logo + name sit centered on a blank page; the logo fades
-// away and the name flies to the hero heading while the rest fades in.
-
-const INTRO_HOLD_MS = 900; // how long the logo + name stay centered
-const INTRO_EASE = [0.65, 0, 0.35, 1] as const;
-const INTRO_MOVE = { duration: 0.9, ease: INTRO_EASE };
-
-// only play once per page load (not again on client-side remounts)
-let introPlayed = false;
-
-function useIntro() {
-  const reduceMotion = useReducedMotion();
-  const [intro, setIntro] = useState(() => !introPlayed);
-
-  useEffect(() => {
-    if (!intro) return;
-    introPlayed = true;
-    // skip if the user prefers less motion or the browser restored a scroll position
-    if (reduceMotion || window.scrollY > 0) {
-      setIntro(false);
-      return;
-    }
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const t = setTimeout(() => setIntro(false), INTRO_HOLD_MS);
-    return () => {
-      clearTimeout(t);
-      document.body.style.overflow = prevOverflow;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [intro]);
-
-  return intro;
-}
-
-/** Fades its children in once the intro finishes. */
-function Reveal({
-  show,
-  children,
-  className = "",
-  as: Tag = "div",
-}: {
-  show: boolean;
-  children: ReactNode;
-  className?: string;
-  as?: "div" | "nav";
-}) {
-  return (
-    <Tag
-      className={`transition-[opacity,transform] delay-150 duration-700 ease-out motion-reduce:transition-none ${
-        show ? "translate-y-0 opacity-100" : "translate-y-2.5 opacity-0"
-      } ${className}`}
-    >
-      {children}
-    </Tag>
-  );
-}
-
-function IntroOverlay() {
-  return (
-    <div
-      aria-hidden
-      className="pointer-events-none fixed inset-0 z-50 flex flex-col items-center justify-center gap-6"
-    >
-      {/* fades in, holds, then fades out just before the name moves */}
-      <motion.img
-        initial={{ opacity: 0, scale: 0.85 }}
-        animate={{ opacity: [0, 1, 1, 0], scale: [0.85, 1, 1, 0.94] }}
-        transition={{ duration: INTRO_HOLD_MS / 1000, times: [0, 0.3, 0.72, 1], ease: "easeInOut" }}
-        src="/logo.png"
-        alt=""
-        width={96}
-        height={96}
-        className="h-24 w-24"
-      />
-      <motion.span
-        layoutId="intro-name"
-        transition={INTRO_MOVE}
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="inline-block whitespace-nowrap font-display text-5xl font-semibold tracking-tight text-mist-900 sm:text-6xl"
-      >
-        {profile.name}
-      </motion.span>
-    </div>
-  );
-}
-
 export function Home() {
-  const intro = useIntro();
-
   return (
     <div className="min-h-[100svh] bg-paper text-mist-800">
-      {intro && <IntroOverlay />}
-      <Header intro={intro} />
-
       <main className="mx-auto max-w-[52rem] px-6 pb-20">
-        <Hero intro={intro} />
-        <Reveal show={!intro}>
-          <Projects />
-        </Reveal>
+        <Hero />
+        <Projects />
       </main>
-
-      <Reveal show={!intro}>
-        <Footer />
-      </Reveal>
+      <Footer />
     </div>
-  );
-}
-
-// ---- chrome ----
-
-function Header({ intro }: { intro: boolean }) {
-  return (
-    <header
-      className={`sticky top-0 z-40 border-b backdrop-blur transition-colors duration-700 ${
-        intro
-          ? "border-transparent bg-transparent"
-          : "border-mist-200/70 bg-paper/85"
-      }`}
-    >
-      <div className="mx-auto flex h-14 max-w-[52rem] items-center justify-end px-6">
-        <Reveal show={!intro}>
-          <ThemeToggle />
-        </Reveal>
-      </div>
-    </header>
-  );
-}
-
-function ThemeToggle() {
-  const reduceMotion = useReducedMotion();
-  const [dark, setDark] = useState<boolean | null>(null);
-  useEffect(() => {
-    setDark(document.documentElement.classList.contains("dark"));
-  }, []);
-
-  const toggle = () => {
-    const next = !dark;
-    setDark(next);
-    document.documentElement.classList.toggle("dark", next);
-    try {
-      localStorage.setItem("theme", next ? "dark" : "light");
-    } catch {}
-  };
-
-  return (
-    <button
-      type="button"
-      onClick={toggle}
-      aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
-      title={dark ? "lights on" : "lights off"}
-      className="group flex h-8 w-8 items-center justify-center rounded-full text-mist-500 transition-colors hover:bg-mist-100 hover:text-mist-900"
-    >
-      {dark !== null && (
-        <motion.svg
-          key={dark ? "sun" : "moon"}
-          initial={reduceMotion ? false : { rotate: -90, opacity: 0, scale: 0.6 }}
-          animate={{ rotate: 0, opacity: 1, scale: 1 }}
-          transition={{ duration: 0.35, ease: "easeOut" }}
-          width="17"
-          height="17"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden
-        >
-          {dark ? (
-            <>
-              <circle cx="12" cy="12" r="4" />
-              <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
-            </>
-          ) : (
-            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
-          )}
-        </motion.svg>
-      )}
-    </button>
   );
 }
 
@@ -226,7 +53,7 @@ function ExtLink({
       href={href}
       target={isMail ? undefined : "_blank"}
       rel={isMail ? undefined : "noopener noreferrer"}
-      className={`text-sage-700 underline decoration-sage-700/30 underline-offset-[3px] transition-colors hover:decoration-sage-700 ${className}`}
+      className={`text-mist-900 underline decoration-mist-300 underline-offset-[3px] transition-colors hover:decoration-mist-900 ${className}`}
     >
       {children}
     </a>
@@ -243,31 +70,19 @@ function Chip({ children }: { children: ReactNode }) {
 
 // ---- sections ----
 
-function Hero({ intro }: { intro: boolean }) {
+function Hero() {
   return (
-    <section id="top" className="pb-12 pt-12 sm:pt-16">
+    <section id="top" className="pb-12 pt-16 sm:pt-24">
       <div className="flex flex-col-reverse gap-8 sm:flex-row sm:items-center sm:justify-between sm:gap-12">
         <div className="min-w-0 flex-1">
-          <h1 className="font-display text-4xl font-semibold tracking-tight text-mist-900 sm:text-5xl">
-            {intro ? (
-              // keeps the heading's space reserved while the intro plays
-              <span className="invisible">{profile.name}</span>
-            ) : (
-              <motion.span
-                layoutId="intro-name"
-                transition={INTRO_MOVE}
-                className="inline-block"
-              >
-                {profile.name}
-              </motion.span>
-            )}
+          <h1 className="font-display text-[2.6rem] font-medium tracking-[-0.015em] text-mist-900 sm:text-[3.4rem] sm:leading-[1.1]">
+            {profile.name}
           </h1>
-          <Reveal show={!intro}>
-            <ul className="mt-5 space-y-2.5 text-[16px] leading-[1.6] text-mist-800">
+          <ul className="mt-5 space-y-2.5 text-[16px] leading-[1.6] text-mist-800">
               {profile.highlights.map((h) => (
                 <li
                   key={h.text}
-                  className="relative pl-5 before:absolute before:left-0 before:top-[0.7em] before:h-1.5 before:w-1.5 before:rounded-full before:bg-sage-500"
+                  className="relative pl-5 before:absolute before:left-0 before:top-[0.7em] before:h-1.5 before:w-1.5 before:rounded-full before:bg-mist-400"
                 >
                   <HighlightText h={h} />
                   {h.sub && (
@@ -275,7 +90,7 @@ function Hero({ intro }: { intro: boolean }) {
                       {h.sub.map((s) => (
                         <li
                           key={s.text}
-                          className="relative pl-5 before:absolute before:left-0.5 before:top-[0.8em] before:h-px before:w-2.5 before:bg-mist-400"
+                          className="relative pl-5 before:absolute before:left-0.5 before:top-[0.8em] before:h-px before:w-2.5 before:bg-mist-300"
                         >
                           <HighlightText h={s} />
                         </li>
@@ -285,17 +100,13 @@ function Hero({ intro }: { intro: boolean }) {
                 </li>
               ))}
             </ul>
-          </Reveal>
         </div>
 
         {/* headshot with the contact icons centred beneath it */}
-        <Reveal
-          show={!intro}
-          className="flex shrink-0 flex-row items-center gap-5 sm:flex-col sm:gap-4"
-        >
+        <div className="flex shrink-0 flex-row items-center gap-5 sm:flex-col sm:gap-4">
           <Headshot />
           <SocialLinks />
-        </Reveal>
+        </div>
       </div>
     </section>
   );
@@ -372,7 +183,7 @@ function SocialLinks() {
               rel={isMail ? undefined : "noopener noreferrer"}
               aria-label={it.label}
               title={isMail ? profile.email : it.label}
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-mist-200 bg-mist-50 text-mist-600 transition-all duration-200 hover:-translate-y-0.5 hover:border-sage-500/50 hover:text-sage-700 hover:shadow-[0_4px_12px_-4px_rgba(43,42,39,0.15)]"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-mist-200 bg-mist-50 text-mist-600 transition-all duration-200 hover:-translate-y-0.5 hover:border-mist-300 hover:text-mist-900 hover:shadow-[0_4px_12px_-4px_rgba(43,42,39,0.15)]"
             >
               {isMail ? (
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -397,7 +208,7 @@ function Projects() {
     <section id="projects" aria-labelledby="projects-heading" className="scroll-mt-20">
       <h2
         id="projects-heading"
-        className="mb-6 flex items-center gap-3 text-[12px] font-medium uppercase tracking-wider text-mist-400"
+        className="mb-6 flex items-center gap-3 text-[12px] font-medium uppercase tracking-wider text-mist-500"
       >
         Projects
         <span aria-hidden className="h-px flex-1 bg-mist-200" />
@@ -421,7 +232,7 @@ function ProjectCard({ p }: { p: Project }) {
         onPointerEnter={() => {
           if (p.image) new Image().src = p.image.src;
         }}
-        className="group flex cursor-pointer flex-col overflow-hidden rounded-xl border border-mist-200 bg-mist-50 transition-[box-shadow,border-color,transform] duration-300 hover:-translate-y-0.5 hover:border-mist-300 hover:shadow-[0_10px_30px_-12px_rgba(43,42,39,0.18)]"
+        className="group flex cursor-pointer flex-col overflow-hidden rounded-xl border border-mist-200 bg-mist-50 transition-[box-shadow,border-color,transform] duration-300 hover:-translate-y-0.5 hover:border-mist-300 hover:shadow-[0_10px_30px_-12px_rgba(45,55,72,0.18)]"
       >
         {/* fixed-ratio thumbnail so cards line up whatever the screenshot's size */}
         <div className="relative aspect-[16/10] overflow-hidden border-b border-mist-200 bg-mist-100">
@@ -437,7 +248,7 @@ function ProjectCard({ p }: { p: Project }) {
               className="h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none"
             />
           ) : (
-            <div className="flex h-full items-center justify-center font-display text-[18px] text-mist-400">
+            <div className="flex h-full items-center justify-center font-display text-[20px] text-mist-400">
               {p.name}
             </div>
           )}
@@ -445,7 +256,7 @@ function ProjectCard({ p }: { p: Project }) {
 
         <div className="flex flex-1 flex-col p-5">
           <div className="flex items-baseline justify-between gap-3">
-            <h3 className="font-display text-[17px] font-semibold tracking-tight text-mist-900">
+            <h3 className="font-display text-[20px] font-medium leading-snug text-mist-900">
               <button
                 type="button"
                 onClick={(e) => {
@@ -458,7 +269,7 @@ function ProjectCard({ p }: { p: Project }) {
                 {p.name}
               </button>
             </h3>
-            <span className="shrink-0 font-mono text-[12px] text-mist-400">{p.year}</span>
+            <span className="shrink-0 text-[12.5px] tabular-nums text-mist-400">{p.year}</span>
           </div>
           <p className="mt-1.5 text-[14.5px] leading-[1.6] text-mist-600">{p.tagline}</p>
 
@@ -504,10 +315,10 @@ function ProjectModal({ p, onClose }: { p: Project; onClose: () => void }) {
 
       <div className="p-6 sm:p-7">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 pr-8">
-          <h3 className="font-display text-[22px] font-semibold tracking-tight text-mist-900">
+          <h3 className="font-display text-[26px] font-medium leading-tight text-mist-900">
             {p.name}
           </h3>
-          <span className="font-mono text-[12px] text-mist-400">
+          <span className="text-[12.5px] tabular-nums text-mist-400">
             {p.year} · {p.status}
           </span>
         </div>
