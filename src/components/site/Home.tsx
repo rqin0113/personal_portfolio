@@ -4,14 +4,14 @@ import { ReactNode, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { profile, projects, type Project, type Highlight } from "@/lib/data";
-import { PhotoRoll } from "@/components/terminal/PhotoRoll";
+import { Headshot } from "@/components/site/Headshot";
 
 const ext = (u: string) =>
   u.startsWith("http") ? u : `https://${u.replace(/^\/+/, "")}`;
 
 // ---- intro animation ----
-// On first load the logo + name sit centered on a blank page, then fly to
-// their spots (header logo, hero heading) while the rest of the site fades in.
+// On first load the logo + name sit centered on a blank page; the logo fades
+// away and the name flies to the hero heading while the rest fades in.
 
 const INTRO_HOLD_MS = 900; // how long the logo + name stay centered
 const INTRO_EASE = [0.65, 0, 0.35, 1] as const;
@@ -74,11 +74,11 @@ function IntroOverlay() {
       aria-hidden
       className="pointer-events-none fixed inset-0 z-50 flex flex-col items-center justify-center gap-6"
     >
+      {/* fades in, holds, then fades out just before the name moves */}
       <motion.img
-        layoutId="intro-logo"
-        transition={INTRO_MOVE}
         initial={{ opacity: 0, scale: 0.85 }}
-        animate={{ opacity: 1, scale: 1 }}
+        animate={{ opacity: [0, 1, 1, 0], scale: [0.85, 1, 1, 0.94] }}
+        transition={{ duration: INTRO_HOLD_MS / 1000, times: [0, 0.3, 0.72, 1], ease: "easeInOut" }}
         src="/logo.png"
         alt=""
         width={96}
@@ -99,17 +99,15 @@ function IntroOverlay() {
 }
 
 export function Home() {
-  const [photoOpen, setPhotoOpen] = useState(false);
   const intro = useIntro();
 
   return (
     <div className="min-h-[100svh] bg-paper text-mist-800">
       {intro && <IntroOverlay />}
       <Header intro={intro} />
-      <PhotoRoll open={photoOpen} onClose={() => setPhotoOpen(false)} />
 
       <main className="mx-auto max-w-[52rem] px-6 pb-20">
-        <Hero intro={intro} onOpenPhotos={() => setPhotoOpen(true)} />
+        <Hero intro={intro} />
         <Reveal show={!intro}>
           <Projects />
         </Reveal>
@@ -125,15 +123,6 @@ export function Home() {
 // ---- chrome ----
 
 function Header({ intro }: { intro: boolean }) {
-  // show the name next to the logo once the page has been scrolled
-  const [scrolled, setScrolled] = useState(false);
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 80);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
   return (
     <header
       className={`sticky top-0 z-40 border-b backdrop-blur transition-colors duration-700 ${
@@ -142,34 +131,7 @@ function Header({ intro }: { intro: boolean }) {
           : "border-mist-200/70 bg-paper/85"
       }`}
     >
-      <div className="mx-auto flex h-14 max-w-[52rem] items-center justify-between px-6">
-        <a
-          href="#top"
-          aria-label={profile.name}
-          className="flex items-center gap-2.5 font-display text-[15px] font-semibold tracking-tight text-mist-900"
-        >
-          <span className="h-8 w-8 shrink-0">
-            {!intro && (
-              <motion.img
-                layoutId="intro-logo"
-                transition={INTRO_MOVE}
-                src="/logo.png"
-                alt=""
-                width={32}
-                height={32}
-                className="h-8 w-8"
-              />
-            )}
-          </span>
-          <span
-            aria-hidden={!scrolled}
-            className={`whitespace-nowrap transition-all duration-300 ${
-              scrolled ? "translate-x-0 opacity-100" : "-translate-x-1 opacity-0"
-            }`}
-          >
-            {profile.name}
-          </span>
-        </a>
+      <div className="mx-auto flex h-14 max-w-[52rem] items-center justify-end px-6">
         <Reveal show={!intro}>
           <ThemeToggle />
         </Reveal>
@@ -281,13 +243,7 @@ function Chip({ children }: { children: ReactNode }) {
 
 // ---- sections ----
 
-function Hero({
-  intro,
-  onOpenPhotos,
-}: {
-  intro: boolean;
-  onOpenPhotos: () => void;
-}) {
+function Hero({ intro }: { intro: boolean }) {
   return (
     <section id="top" className="pb-12 pt-12 sm:pt-16">
       <div className="flex flex-col-reverse gap-8 sm:flex-row sm:items-center sm:justify-between sm:gap-12">
@@ -337,7 +293,7 @@ function Hero({
           show={!intro}
           className="flex shrink-0 flex-row items-center gap-5 sm:flex-col sm:gap-4"
         >
-          <Headshot onClick={onOpenPhotos} />
+          <Headshot />
           <SocialLinks />
         </Reveal>
       </div>
@@ -433,39 +389,6 @@ function SocialLinks() {
         );
       })}
     </ul>
-  );
-}
-
-function Headshot({ onClick }: { onClick: () => void }) {
-  const cls = "h-24 w-24 shrink-0 rounded-full sm:h-36 sm:w-36";
-  if (profile.headshot) {
-    return (
-      <button
-        type="button"
-        onClick={onClick}
-        aria-label="Open photo roll"
-        className="group relative block rounded-full"
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={profile.headshot}
-          alt={`Headshot of ${profile.name}`}
-          className={`${cls} border border-mist-200 object-cover transition-transform duration-300 ease-out group-hover:-rotate-3 group-hover:scale-[1.04]`}
-        />
-        <span className="pointer-events-none absolute -bottom-1 left-1/2 -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-full border border-mist-200 bg-paper px-2.5 py-0.5 font-mono text-[11px] text-mist-600 opacity-0 shadow-sm transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:opacity-100">
-          psst… click me :)
-        </span>
-      </button>
-    );
-  }
-  // placeholder until a photo is added — set profile.headshot in data.ts
-  return (
-    <div
-      aria-hidden
-      className={`${cls} flex items-center justify-center border border-dashed border-mist-300 bg-mist-100 text-[12px] text-mist-400`}
-    >
-      headshot
-    </div>
   );
 }
 
