@@ -1,30 +1,36 @@
 // ---- identity ----
 
+export type HighlightLink = { text: string; href: string; icon?: string };
+// `marks`: phrases in `text` that are shown in bold
+export type Highlight = { text: string; link?: HighlightLink; marks?: string[]; sub?: Highlight[] };
+
 export const profile = {
   name: "Riza Qin",
   // drop a photo in /public (e.g. /headshot.jpg) and set the path here
   headshot: "/headshot.jpg" as string,
-  currently: [
-    "building the CxC hackathon website",
-  ],
-  // phrases in "currently" that become links
-  currentlyLinks: [{ text: "CxC", href: "https://cxc.uwdatascience.ca/" }],
+  // the hero's bullet list; `link` turns that phrase of the text into a link
+  // `icon` (in /public/logos) shows just before the linked phrase
+  highlights: [
+    { text: "SWE intern @ OpenText", link: { text: "OpenText", href: "https://www.opentext.com/", icon: "/logos/opentext.png" } },
+    { text: "CS & Finance + Stats @ UWaterloo", link: { text: "UWaterloo", href: "https://uwaterloo.ca/", icon: "/logos/uwaterloo.png" } },
+    {
+      text: "VP Development @ DSC",
+      link: { text: "DSC", href: "https://www.uwdatascience.ca/", icon: "/logos/dsc.png" },
+      sub: [
+        { text: "leading development of the CxC 2027 website", link: { text: "CxC 2027 website", href: "https://cxc.uwdatascience.ca/" } },
+      ],
+    },
+    { text: "I enjoy building full-stack applications and exploring applied AI.", marks: ["full-stack applications", "applied AI"] },
+    { text: "When I'm not coding, I'm usually on the curling ice, learning something new, or checking out a new restaurant." },
+  ] as Highlight[],
+  description:
+    "Riza Qin: CS & Finance + Stats at the University of Waterloo. Full-stack development, applied AI and machine learning.",
   role: "Software Developer | AI Engineer | Data Scientist",
   location: "Waterloo/Toronto, ON",
   email: "r32qin@uwaterloo.ca",
   github: "github.com/rqin0113",
   linkedin: "linkedin.com/in/riza-qin",
   tagline: "full-stack · applied AI · data — shipping real things",
-  // phrases in the intro that get the marker highlight
-  introHighlight: ["University of Waterloo", "Computer Science & Finance", "Statistics"],
-  intro: [
-    "I'm a second-year University of Waterloo student studying Computer Science & Finance with Joint Honours in Statistics.",
-
-    "I've worked across full-stack development, applied AI, and machine learning.",
-
-    "Outside of work, you can usually find me curling at Granite Curling Club, exploring new restaurants around KW and the GTA, or working on a new side project.",
-  ],
-
 };
 
 // ---- academics ----
@@ -209,6 +215,32 @@ export const projects: Project[] = [
     accent: "lime",
   },
   {
+    id: "weatherloo",
+    index: "P-04",
+    name: "Weatherloo",
+    status: "shipped",
+    year: "2026",
+    tagline: "ML-corrected weather forecasts for Waterloo and Toronto, built with WAT.ai.",
+    problem:
+      "Numerical weather prediction models like HRRR and ECMWF carry systematic local biases, and it's hard to tell which model to trust for a given place without checking it against what actually happened.",
+    approach:
+      "Built a forecast evaluation platform that scores HRRR, ECMWF and other models by RMSE against real-world observations from Waterloo and Toronto Pearson Airport, then integrated trained CNN-LSTM and LSTM bias-correction models for temperature and wind.",
+    outcome:
+      "A React interface that visualizes how each model performs and shows the ML-corrected predictions side by side with the originals.",
+    metrics: [
+      { label: "models", value: "HRRR · ECMWF" },
+      { label: "correction", value: "CNN-LSTM" },
+    ],
+    stack: ["Python", "CNN-LSTM", "LSTM", "React", "JavaScript"],
+    image: {
+      src: "/projects/weatherloo.png",
+      width: 1600,
+      height: 1000,
+      alt: "Weatherloo dashboard: HRRR CNN-corrected forecast for the Waterloo station, with current temperature, hourly forecast, precipitation and sunrise",
+    },
+    accent: "cyan",
+  },
+  {
     id: "socialscript",
     index: "P-02",
     name: "SocialScript",
@@ -263,6 +295,12 @@ export const projects: Project[] = [
         href: "https://uwaterloo.ca/women-in-mathematics/sites/default/files/uploads/documents/co-4-w26-drp-slides_1.pdf",
       },
     ],
+    image: {
+      src: "/projects/helly.png",
+      width: 900,
+      height: 562,
+      alt: "Diagram from the presentation: every three of four convex shapes overlap, so all four share a common region",
+    },
     accent: "amber",
   },
 ];

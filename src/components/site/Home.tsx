@@ -1,31 +1,13 @@
 "use client";
 
-import { Fragment, ReactNode, useEffect, useRef, useState } from "react";
+import { ReactNode, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import {
-  profile,
-  experience,
-  projects,
-  awards,
-  teaching,
-  research,
-  education,
-  type Project,
-  type Experience as ExperienceEntry,
-} from "@/lib/data";
+import { profile, projects, type Project, type Highlight } from "@/lib/data";
 import { PhotoRoll } from "@/components/terminal/PhotoRoll";
 
 const ext = (u: string) =>
   u.startsWith("http") ? u : `https://${u.replace(/^\/+/, "")}`;
-
-const NAV = [
-  { id: "experience", label: "Experience" },
-  { id: "research", label: "Research" },
-  { id: "projects", label: "Projects" },
-  { id: "academic", label: "Academic" },
-  { id: "awards", label: "Awards" },
-];
 
 // ---- intro animation ----
 // On first load the logo + name sit centered on a blank page, then fly to
@@ -119,29 +101,6 @@ function IntroOverlay() {
 export function Home() {
   const [photoOpen, setPhotoOpen] = useState(false);
   const intro = useIntro();
-  const [tab, setTab] = useState<string>(NAV[0].id);
-  const tabsAnchor = useRef<HTMLDivElement>(null);
-
-  // keep the active tab in the URL hash so links like /#projects work
-  useEffect(() => {
-    const sync = () => {
-      const h = window.location.hash.slice(1);
-      if (NAV.some((n) => n.id === h)) setTab(h);
-    };
-    sync();
-    window.addEventListener("hashchange", sync);
-    return () => window.removeEventListener("hashchange", sync);
-  }, []);
-
-  const selectTab = (id: string) => {
-    setTab(id);
-    history.replaceState(null, "", `#${id}`);
-    // if the reader has scrolled past the tab bar, bring it back to the top
-    const el = tabsAnchor.current;
-    if (el && el.getBoundingClientRect().top < 0) {
-      el.scrollIntoView({ behavior: "smooth" });
-    }
-  };
 
   return (
     <div className="min-h-[100svh] bg-paper text-mist-800">
@@ -149,19 +108,10 @@ export function Home() {
       <Header intro={intro} />
       <PhotoRoll open={photoOpen} onClose={() => setPhotoOpen(false)} />
 
-      <main className="mx-auto max-w-[44rem] px-6 pb-16">
+      <main className="mx-auto max-w-[52rem] px-6 pb-20">
         <Hero intro={intro} onOpenPhotos={() => setPhotoOpen(true)} />
         <Reveal show={!intro}>
-          <div ref={tabsAnchor} className="scroll-mt-14" />
-          <Tabs active={tab} onSelect={selectTab} />
-          {/* re-keyed per tab so the fade replays; CSS handles reduced motion */}
-          <div key={tab} className="animate-tab-in">
-            {tab === "experience" && <Experience />}
-            {tab === "research" && <Research />}
-            {tab === "projects" && <Projects />}
-            {tab === "academic" && <AcademicInvolvement />}
-            {tab === "awards" && <Awards />}
-          </div>
+          <Projects />
         </Reveal>
       </main>
 
@@ -192,7 +142,7 @@ function Header({ intro }: { intro: boolean }) {
           : "border-mist-200/70 bg-paper/85"
       }`}
     >
-      <div className="mx-auto flex h-14 max-w-[44rem] items-center justify-between px-6">
+      <div className="mx-auto flex h-14 max-w-[52rem] items-center justify-between px-6">
         <a
           href="#top"
           aria-label={profile.name}
@@ -282,27 +232,10 @@ function ThemeToggle() {
   );
 }
 
-/** "3:42 pm" in Waterloo, ticking once a minute. Empty until mounted. */
-function useWaterlooTime() {
-  const [time, setTime] = useState("");
-  useEffect(() => {
-    const fmt = new Intl.DateTimeFormat("en-CA", {
-      hour: "numeric",
-      minute: "2-digit",
-      timeZone: "America/Toronto",
-    });
-    const tick = () => setTime(fmt.format(new Date()).replace(/\./g, "").toLowerCase());
-    tick();
-    const id = setInterval(tick, 30_000);
-    return () => clearInterval(id);
-  }, []);
-  return time;
-}
-
 function Footer() {
   return (
     <footer className="border-t border-mist-200">
-      <div className="mx-auto flex max-w-[44rem] flex-col gap-3 px-6 py-8 text-[13px] text-mist-500 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mx-auto flex max-w-[52rem] flex-col gap-3 px-6 py-8 text-[13px] text-mist-500 sm:flex-row sm:items-center sm:justify-between">
         <span>© {new Date().getFullYear()} {profile.name}</span>
         <div className="flex gap-5">
           <a href="#top" className="transition-colors hover:text-mist-900">
@@ -315,84 +248,6 @@ function Footer() {
 }
 
 // ---- building blocks ----
-
-function Tabs({
-  active,
-  onSelect,
-}: {
-  active: string;
-  onSelect: (id: string) => void;
-}) {
-  const reduceMotion = useReducedMotion();
-  return (
-    <div className="sticky top-14 z-30 -mx-6 border-b border-mist-200 bg-paper/85 px-6 backdrop-blur">
-      <div
-        role="tablist"
-        aria-label="Sections"
-        className="-mb-px flex gap-6 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-      >
-        {NAV.map((n) => {
-          const on = n.id === active;
-          return (
-            <button
-              key={n.id}
-              type="button"
-              role="tab"
-              id={`tab-${n.id}`}
-              aria-selected={on}
-              aria-controls={`panel-${n.id}`}
-              onClick={() => onSelect(n.id)}
-              className={`relative inline-flex shrink-0 flex-col whitespace-nowrap py-3 text-[14px] transition-colors duration-200 ${
-                on ? "font-medium text-mist-900" : "text-mist-500 hover:text-mist-900"
-              }`}
-            >
-              {n.label}
-              {/* invisible bold copy reserves the bold width so tabs don't shift */}
-              <span aria-hidden className="invisible h-0 overflow-hidden font-medium">
-                {n.label}
-              </span>
-              {on && (
-                <motion.span
-                  layoutId="tab-underline"
-                  aria-hidden
-                  className="absolute inset-x-0 bottom-0 h-0.5 bg-mist-900"
-                  transition={
-                    reduceMotion
-                      ? { duration: 0 }
-                      : { type: "spring", stiffness: 500, damping: 40 }
-                  }
-                />
-              )}
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
-function Section({
-  id,
-  title,
-  children,
-}: {
-  id: string;
-  title: string;
-  children: ReactNode;
-}) {
-  return (
-    <section
-      id={`panel-${id}`}
-      role="tabpanel"
-      aria-labelledby={`tab-${id}`}
-      className="py-10"
-    >
-      {/* the tab bar already names the section on screen */}
-      <h2 className="sr-only">{title}</h2>
-      {children}
-    </section>
-  );
-}
 
 function ExtLink({
   href,
@@ -416,49 +271,6 @@ function ExtLink({
   );
 }
 
-function Highlighted({ text, phrases }: { text: string; phrases: string[] }) {
-  const esc = phrases
-    .filter(Boolean)
-    .map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
-  if (!esc.length) return <>{text}</>;
-  const parts = text.split(new RegExp(`(${esc.join("|")})`));
-  return (
-    <>
-      {parts.map((part, i) =>
-        phrases.includes(part) ? (
-          <mark
-            key={i}
-            className="whitespace-nowrap box-decoration-clone bg-transparent bg-[linear-gradient(transparent_55%,rgb(var(--mark))_55%)] px-0.5 font-medium text-mist-900"
-          >
-            {part}
-          </mark>
-        ) : (
-          part
-        ),
-      )}
-    </>
-  );
-}
-
-function Linked({
-  text,
-  links,
-}: {
-  text: string;
-  links: { text: string; href: string }[];
-}) {
-  const hit = links.find((l) => text.includes(l.text));
-  if (!hit) return <>{text}</>;
-  const at = text.indexOf(hit.text);
-  return (
-    <>
-      {text.slice(0, at)}
-      <ExtLink href={hit.href}>{hit.text}</ExtLink>
-      <Linked text={text.slice(at + hit.text.length)} links={links} />
-    </>
-  );
-}
-
 function Chip({ children }: { children: ReactNode }) {
   return (
     <span className="rounded-md bg-mist-100 px-2 py-0.5 text-[12.5px] text-mist-600">
@@ -476,18 +288,10 @@ function Hero({
   intro: boolean;
   onOpenPhotos: () => void;
 }) {
-  const time = useWaterlooTime();
-
   return (
-    <section id="top" className="pb-10 pt-12 sm:pt-16">
-      <div className="flex flex-col-reverse gap-6 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <Reveal show={!intro}>
-            <p className="mb-2 font-mono text-[13px] text-mist-500">
-              hi there <span className="wave wave-once" aria-hidden>👋</span>{" "}
-              i&apos;m
-            </p>
-          </Reveal>
+    <section id="top" className="pb-12 pt-12 sm:pt-16">
+      <div className="flex flex-col-reverse gap-8 sm:flex-row sm:items-center sm:justify-between sm:gap-12">
+        <div className="min-w-0 flex-1">
           <h1 className="font-display text-4xl font-semibold tracking-tight text-mist-900 sm:text-5xl">
             {intro ? (
               // keeps the heading's space reserved while the intro plays
@@ -503,51 +307,137 @@ function Hero({
             )}
           </h1>
           <Reveal show={!intro}>
-            <p className="mt-3 flex items-center gap-2 font-mono text-[12.5px] text-mist-500">
-              <span className="relative flex h-2 w-2" aria-hidden>
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sage-500 opacity-60 motion-reduce:hidden" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-sage-500" />
-              </span>
-              waterloo, on{time && <> · {time}</>}
-            </p>
-            <p className="mt-3 text-[16px] text-mist-500">
-              Currently{" "}
-              {profile.currently.map((c, i) => (
-                <Fragment key={i}>
-                  {i > 0 && " and "}
-                  <Linked text={c} links={profile.currentlyLinks} />
-                </Fragment>
+            <ul className="mt-5 space-y-2.5 text-[16px] leading-[1.6] text-mist-800">
+              {profile.highlights.map((h) => (
+                <li
+                  key={h.text}
+                  className="relative pl-5 before:absolute before:left-0 before:top-[0.7em] before:h-1.5 before:w-1.5 before:rounded-full before:bg-sage-500"
+                >
+                  <HighlightText h={h} />
+                  {h.sub && (
+                    <ul className="mt-1.5 space-y-1.5 text-[14.5px] text-mist-600">
+                      {h.sub.map((s) => (
+                        <li
+                          key={s.text}
+                          className="relative pl-5 before:absolute before:left-0.5 before:top-[0.8em] before:h-px before:w-2.5 before:bg-mist-400"
+                        >
+                          <HighlightText h={s} />
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
               ))}
-              .
-            </p>
+            </ul>
           </Reveal>
         </div>
-        <Reveal show={!intro} className="shrink-0">
+
+        {/* headshot with the contact icons centred beneath it */}
+        <Reveal
+          show={!intro}
+          className="flex shrink-0 flex-row items-center gap-5 sm:flex-col sm:gap-4"
+        >
           <Headshot onClick={onOpenPhotos} />
+          <SocialLinks />
         </Reveal>
       </div>
-
-      <Reveal show={!intro}>
-        <div className="mt-5 space-y-4 text-[16.5px] leading-[1.75] text-mist-700">
-          {profile.intro.map((p, i) => (
-            <p key={i}>
-              <Highlighted text={p} phrases={profile.introHighlight} />
-            </p>
-          ))}
-        </div>
-
-        <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-[14.5px]">
-          <ExtLink href={ext(profile.github)}>GitHub</ExtLink>
-          <ExtLink href={ext(profile.linkedin)}>LinkedIn</ExtLink>
-          <ExtLink href={`mailto:${profile.email}`}>{profile.email}</ExtLink>
-        </div>
-      </Reveal>
     </section>
   );
 }
 
+/** A hero bullet: its linked phrase gets the org's icon just before the name. */
+function HighlightText({ h }: { h: Highlight }) {
+  const l = h.link;
+  const at = l ? h.text.indexOf(l.text) : -1;
+  const marks = h.marks ?? [];
+  if (!l || at < 0) return <Marked text={h.text} marks={marks} />;
+  return (
+    <>
+      <Marked text={h.text.slice(0, at)} marks={marks} />
+      <ExtLink href={l.href} className="font-medium">
+        {l.icon && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={l.icon}
+            alt=""
+            width={18}
+            height={18}
+            className="mr-1.5 inline-block h-[18px] w-[18px] -translate-y-px rounded-[5px] align-middle ring-1 ring-mist-200"
+          />
+        )}
+        {l.text}
+      </ExtLink>
+      <Marked text={h.text.slice(at + l.text.length)} marks={marks} />
+    </>
+  );
+}
+
+/** Bolds each of `marks` found in `text`. */
+function Marked({ text, marks }: { text: string; marks: string[] }) {
+  if (!marks.length) return <>{text}</>;
+  const esc = marks.map((m) => m.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  return (
+    <>
+      {text.split(new RegExp(`(${esc.join("|")})`)).map((part, i) =>
+        marks.includes(part) ? (
+          <strong key={i} className="font-semibold">
+            {part}
+          </strong>
+        ) : (
+          part
+        ),
+      )}
+    </>
+  );
+}
+
+const ICON_PATHS = {
+  github:
+    "M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a10.9 10.9 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z",
+  linkedin:
+    "M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z",
+} as const;
+
+function SocialLinks() {
+  const items = [
+    { label: "GitHub", href: ext(profile.github), icon: "github" as const },
+    { label: "LinkedIn", href: ext(profile.linkedin), icon: "linkedin" as const },
+    { label: `Email ${profile.email}`, href: `mailto:${profile.email}`, icon: "mail" as const },
+  ];
+  return (
+    <ul className="flex gap-2.5">
+      {items.map((it) => {
+        const isMail = it.icon === "mail";
+        return (
+          <li key={it.icon}>
+            <a
+              href={it.href}
+              target={isMail ? undefined : "_blank"}
+              rel={isMail ? undefined : "noopener noreferrer"}
+              aria-label={it.label}
+              title={isMail ? profile.email : it.label}
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-mist-200 bg-mist-50 text-mist-600 transition-all duration-200 hover:-translate-y-0.5 hover:border-sage-500/50 hover:text-sage-700 hover:shadow-[0_4px_12px_-4px_rgba(43,42,39,0.15)]"
+            >
+              {isMail ? (
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                  <rect x="2.5" y="4.5" width="19" height="15" rx="2.5" />
+                  <path d="m3 6.5 9 6.5 9-6.5" />
+                </svg>
+              ) : (
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+                  <path d={ICON_PATHS[it.icon]} />
+                </svg>
+              )}
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 function Headshot({ onClick }: { onClick: () => void }) {
-  const cls = "h-28 w-28 shrink-0 rounded-full sm:h-32 sm:w-32";
+  const cls = "h-24 w-24 shrink-0 rounded-full sm:h-36 sm:w-36";
   if (profile.headshot) {
     return (
       <button
@@ -579,196 +469,22 @@ function Headshot({ onClick }: { onClick: () => void }) {
   );
 }
 
-function Experience() {
-  return (
-    <Section id="experience" title="Experience">
-      <ol className="space-y-5">
-        {experience.map((e) => (
-          <ExperienceItem key={e.company + e.role + e.period} e={e} />
-        ))}
-      </ol>
-    </Section>
-  );
-}
-
-function ExperienceItem({ e }: { e: ExperienceEntry }) {
-  const [open, setOpen] = useState(false);
-  // entries with nothing beyond the summary don't need a popup
-  const hasDetails = e.bullets.length > 0;
-
-  return (
-    <li>
-      <article
-        onClick={hasDetails ? () => setOpen(true) : undefined}
-        className={`rounded-xl border border-mist-200 bg-mist-50 p-6 transition-[box-shadow,border-color] duration-200 ${
-          hasDetails
-            ? "cursor-pointer hover:border-mist-300 hover:shadow-[0_2px_16px_-6px_rgba(43,42,39,0.08)]"
-            : ""
-        }`}
-      >
-        <ExperienceHeading e={e} size="card" />
-        <p className="mt-3 text-[15px] leading-[1.7] text-mist-700">{e.summary}</p>
-        {e.note && (
-          <p className="mt-2 font-mono text-[12px] uppercase tracking-wide text-mist-400">
-            {e.note}
-          </p>
-        )}
-
-        {(hasDetails || e.companyUrl) && (
-          <div className="mt-5 flex gap-5 text-[14px]">
-            {hasDetails && (
-              <button
-                type="button"
-                onClick={(ev) => {
-                  ev.stopPropagation();
-                  setOpen(true);
-                }}
-                aria-haspopup="dialog"
-                className="text-mist-600 transition-colors hover:text-mist-900"
-              >
-                View details →
-              </button>
-            )}
-            {e.companyUrl && (
-              <span onClick={(ev) => ev.stopPropagation()}>
-                <ExtLink href={e.companyUrl}>{e.company} ↗</ExtLink>
-              </span>
-            )}
-          </div>
-        )}
-      </article>
-
-      <AnimatePresence>
-        {open && (
-          <Modal label={`${e.role}, ${e.company}`} onClose={() => setOpen(false)}>
-            <div className="p-6 sm:p-7">
-              <div className="pr-8">
-                <ExperienceHeading e={e} size="modal" />
-              </div>
-              <p className="mt-4 text-[15px] leading-[1.7] text-mist-700">{e.summary}</p>
-              {e.note && (
-                <p className="mt-2 font-mono text-[12px] uppercase tracking-wide text-mist-400">
-                  {e.note}
-                </p>
-              )}
-              <h4 className="mt-6 text-[12px] font-medium uppercase tracking-wider text-mist-400">
-                Details
-              </h4>
-              <ul className="mt-2 space-y-2.5">
-                {e.bullets.map((b, j) => (
-                  <li
-                    key={j}
-                    className="relative pl-4 text-[14.5px] leading-[1.7] text-mist-600 before:absolute before:left-0 before:top-[0.75em] before:h-px before:w-2 before:bg-mist-400"
-                  >
-                    <Linked text={b} links={e.links ?? []} />
-                  </li>
-                ))}
-              </ul>
-              {e.companyUrl && (
-                <div className="mt-6 text-[14px]">
-                  <ExtLink href={e.companyUrl}>{e.company} ↗</ExtLink>
-                </div>
-              )}
-            </div>
-          </Modal>
-        )}
-      </AnimatePresence>
-    </li>
-  );
-}
-
-function ExperienceHeading({
-  e,
-  size,
-}: {
-  e: ExperienceEntry;
-  size: "card" | "modal";
-}) {
-  return (
-    <>
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h3
-          className={`font-display font-semibold tracking-tight text-mist-900 ${
-            size === "modal" ? "text-[22px]" : "text-[18px]"
-          }`}
-        >
-          {e.company}
-        </h3>
-        <span className="font-mono text-[12px] text-mist-400">{e.period}</span>
-      </div>
-      <p className="mt-1 text-[14.5px] text-mist-600">
-        {e.role}
-        {e.location && <span className="text-mist-400"> · {e.location}</span>}
-      </p>
-    </>
-  );
-}
-
-function Subheading({ children }: { children: ReactNode }) {
-  return (
-    <h3 className="mb-5 flex items-center gap-3 text-[12px] font-medium uppercase tracking-wider text-mist-400">
-      {children}
-      <span aria-hidden className="h-px flex-1 bg-mist-200" />
-    </h3>
-  );
-}
-
-function AcademicInvolvement() {
-  return (
-    <Section id="academic" title="Academic Involvement">
-      <div className="space-y-12">
-        <div>
-          <Subheading>Relevant Coursework</Subheading>
-          <ul className="grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
-            {education.coursework.map((c) => (
-              <li
-                key={c}
-                className="relative pl-4 text-[15px] leading-[1.6] text-mist-700 before:absolute before:left-0 before:top-[0.65em] before:h-1.5 before:w-1.5 before:rounded-full before:bg-sage-500"
-              >
-                {c}
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div>
-          <Subheading>Teaching Experience</Subheading>
-          <ol className="space-y-5">
-            {teaching.map((e) => (
-              <ExperienceItem key={e.company + e.role + e.period} e={e} />
-            ))}
-          </ol>
-        </div>
-      </div>
-    </Section>
-  );
-}
-
-// research entries also live in `projects` (status "research"); the homepage
-// shows them via `research` instead
-const otherProjects = projects.filter((p) => p.status !== "research");
-
-function Research() {
-  return (
-    <Section id="research" title="Research">
-      <ol className="space-y-5">
-        {research.map((e) => (
-          <ExperienceItem key={e.company + e.role + e.period} e={e} />
-        ))}
-      </ol>
-    </Section>
-  );
-}
-
 function Projects() {
   return (
-    <Section id="projects" title="Projects">
-      <div className="space-y-5">
-        {otherProjects.map((p) => (
+    <section id="projects" aria-labelledby="projects-heading" className="scroll-mt-20">
+      <h2
+        id="projects-heading"
+        className="mb-6 flex items-center gap-3 text-[12px] font-medium uppercase tracking-wider text-mist-400"
+      >
+        Projects
+        <span aria-hidden className="h-px flex-1 bg-mist-200" />
+      </h2>
+      <div className="grid gap-5 sm:grid-cols-2">
+        {projects.map((p) => (
           <ProjectCard key={p.id} p={p} />
         ))}
       </div>
-    </Section>
+    </section>
   );
 }
 
@@ -782,41 +498,62 @@ function ProjectCard({ p }: { p: Project }) {
         onPointerEnter={() => {
           if (p.image) new Image().src = p.image.src;
         }}
-        className="cursor-pointer rounded-xl border border-mist-200 bg-mist-50 p-6 transition-[box-shadow,border-color] duration-200 hover:border-mist-300 hover:shadow-[0_2px_16px_-6px_rgba(43,42,39,0.08)]"
+        className="group flex cursor-pointer flex-col overflow-hidden rounded-xl border border-mist-200 bg-mist-50 transition-[box-shadow,border-color,transform] duration-300 hover:-translate-y-0.5 hover:border-mist-300 hover:shadow-[0_10px_30px_-12px_rgba(43,42,39,0.18)]"
       >
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <h3 className="font-display text-[18px] font-semibold tracking-tight text-mist-900">
-            {p.name}
-          </h3>
-          <span className="font-mono text-[12px] text-mist-400">
-            {p.year} · {p.status}
-          </span>
+        {/* fixed-ratio thumbnail so cards line up whatever the screenshot's size */}
+        <div className="relative aspect-[16/10] overflow-hidden border-b border-mist-200 bg-mist-100">
+          {p.image ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={p.image.src}
+              alt={p.image.alt}
+              width={p.image.width}
+              height={p.image.height}
+              loading="lazy"
+              decoding="async"
+              className="h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none"
+            />
+          ) : (
+            <div className="flex h-full items-center justify-center font-display text-[18px] text-mist-400">
+              {p.name}
+            </div>
+          )}
         </div>
-        <p className="mt-2 text-[15px] leading-[1.7] text-mist-700">{p.tagline}</p>
 
-        <div className="mt-4 flex flex-wrap gap-1.5">
-          {p.stack.map((s) => (
-            <Chip key={s}>{s}</Chip>
-          ))}
-        </div>
+        <div className="flex flex-1 flex-col p-5">
+          <div className="flex items-baseline justify-between gap-3">
+            <h3 className="font-display text-[17px] font-semibold tracking-tight text-mist-900">
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setOpen(true);
+                }}
+                aria-haspopup="dialog"
+                className="text-left"
+              >
+                {p.name}
+              </button>
+            </h3>
+            <span className="shrink-0 font-mono text-[12px] text-mist-400">{p.year}</span>
+          </div>
+          <p className="mt-1.5 text-[14.5px] leading-[1.6] text-mist-600">{p.tagline}</p>
 
-        <div className="mt-5 flex gap-5 text-[14px]">
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              setOpen(true);
-            }}
-            aria-haspopup="dialog"
-            className="text-mist-600 transition-colors hover:text-mist-900"
-          >
-            View project →
-          </button>
-          {p.links?.map((l) => (
-            <span key={l.href} onClick={(e) => e.stopPropagation()}>
-              <ExtLink href={l.href}>{l.label} ↗</ExtLink>
-            </span>
-          ))}
+          <div className="mt-4 flex flex-wrap gap-1.5">
+            {p.stack.map((s) => (
+              <Chip key={s}>{s}</Chip>
+            ))}
+          </div>
+
+          {p.links && p.links.length > 0 && (
+            <div className="mt-auto flex gap-4 pt-4 text-[13.5px]">
+              {p.links.map((l) => (
+                <span key={l.href} onClick={(e) => e.stopPropagation()}>
+                  <ExtLink href={l.href}>{l.label} ↗</ExtLink>
+                </span>
+              ))}
+            </div>
+          )}
         </div>
       </article>
 
@@ -960,30 +697,5 @@ function Modal({
       </motion.div>
     </div>,
     document.body,
-  );
-}
-
-function Awards() {
-  return (
-    <Section id="awards" title="Awards">
-      <ul className="space-y-4">
-        {awards.map((a) => (
-          <li
-            key={a.contest}
-            className="grid gap-1 sm:grid-cols-[9.5rem_1fr] sm:gap-6"
-          >
-            <div className="pt-0.5 font-mono text-[12px] uppercase tracking-wide text-mist-400">
-              {a.year}
-            </div>
-            <div>
-              <h3 className="text-[16.5px] font-medium text-mist-900">
-                {a.contest}
-              </h3>
-              <p className="mt-0.5 text-[13.5px] text-mist-500">{a.honour}</p>
-            </div>
-          </li>
-        ))}
-      </ul>
-    </Section>
   );
 }

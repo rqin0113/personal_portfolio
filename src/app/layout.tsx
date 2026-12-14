@@ -23,10 +23,10 @@ const grotesk = Space_Grotesk({
 
 export const metadata: Metadata = {
   title: profile.name,
-  description: profile.intro[0],
+  description: profile.description,
   openGraph: {
     title: profile.name,
-    description: profile.intro[0],
+    description: profile.description,
     type: "website",
   },
 };
