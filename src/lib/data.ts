@@ -210,10 +210,11 @@ export const projects: Project[] = [
     ],
     image: {
       src: "/projects/easyonboard.png",
-      width: 1600,
-      height: 1028,
+      width: 1440,
+      height: 900,
       alt: "EasyOnboard overview: onboarding progress, next setup steps, tools and an AI assistant panel",
     },
+    video: "/projects/easyonboard.webm",
     accent: "lime",
   },
   {
@@ -268,10 +269,11 @@ export const projects: Project[] = [
     ],
     image: {
       src: "/projects/socialscript.png",
-      width: 695,
-      height: 573,
-      alt: "SocialScript's Workplace map: walk between rooms and pick a social scenario to practice",
+      width: 1440,
+      height: 900,
+      alt: "SocialScript's landing page, then the Workplace map: walk between rooms and pick a social scenario to practice",
     },
+    video: "/projects/socialscript.webm",
     accent: "cyan",
   },
   {
@@ -300,10 +302,11 @@ export const projects: Project[] = [
     ],
     image: {
       src: "/projects/helly.png",
-      width: 900,
-      height: 562,
-      alt: "Diagram from the presentation: every three of four convex shapes overlap, so all four share a common region",
+      width: 1440,
+      height: 900,
+      alt: "Slides from the Helly-type Theorems in Geometry presentation: convex sets, transversals and Cantor's intersection theorem",
     },
+    video: "/projects/helly.webm",
     accent: "amber",
   },
 ];
