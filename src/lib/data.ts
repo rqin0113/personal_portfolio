@@ -238,6 +238,9 @@ export const projects: Project[] = [
       { label: "correction", value: "CNN-LSTM" },
     ],
     stack: ["Python", "CNN-LSTM", "LSTM", "React", "JavaScript"],
+    links: [
+      { label: "GitHub", href: "https://github.com/weatherloo/weatherloo-internal" },
+    ],
     image: {
       src: "/projects/weatherloo.png",
       width: 1440,
