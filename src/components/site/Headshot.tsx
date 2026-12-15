@@ -133,8 +133,8 @@ export function Headshot({
       aria-label={flipped ? "Show my photo" : "Show my avatar"}
       className="group relative block rounded-full [perspective:900px]"
     >
-      {/* hover lift on the outside, the switch itself on the inside */}
-      <div className="transition-transform duration-300 ease-out group-hover:scale-[1.04]">
+      {/* hover lift and a thin grey ring on the outside, the switch itself on the inside */}
+      <div className="rounded-full p-1.5 ring-1 ring-mist-200 transition-transform duration-300 ease-out group-hover:scale-[1.04]">
         {circle}
       </div>
       <span className="pointer-events-none absolute -bottom-1 left-1/2 z-10 flex -translate-x-1/2 translate-y-1 items-center gap-1 whitespace-nowrap rounded-full border border-mist-200 bg-paper px-2.5 py-0.5 text-[11.5px] font-medium text-mist-600 opacity-0 shadow-sm transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">

@@ -26,11 +26,9 @@ function Footer() {
     <footer className="border-t border-mist-200">
       <div className="mx-auto flex max-w-[52rem] flex-col gap-3 px-6 py-8 text-[13px] text-mist-500 sm:flex-row sm:items-center sm:justify-between">
         <span>© {new Date().getFullYear()} {profile.name}</span>
-        <div className="flex gap-5">
-          <a href="#top" className="transition-colors hover:text-mist-900">
-            back to top ↑
-          </a>
-        </div>
+        {process.env.NEXT_PUBLIC_LAST_UPDATED && (
+          <span>Last updated {process.env.NEXT_PUBLIC_LAST_UPDATED}</span>
+        )}
       </div>
     </footer>
   );
@@ -73,37 +71,42 @@ function Chip({ children }: { children: ReactNode }) {
 function Hero() {
   return (
     <section id="top" className="pb-12 pt-16 sm:pt-24">
-      <div className="flex flex-col-reverse gap-8 sm:flex-row sm:items-center sm:justify-between sm:gap-12">
+      <div className="flex flex-col-reverse gap-8 sm:flex-row sm:items-start sm:justify-between sm:gap-14">
         <div className="min-w-0 flex-1">
-          <h1 className="font-display text-[2.6rem] font-medium tracking-[-0.015em] text-mist-900 sm:text-[3.4rem] sm:leading-[1.1]">
+          <h1 className="font-display text-[2.6rem] font-medium leading-[1.1] tracking-[-0.015em] text-mist-900 sm:text-[3.4rem]">
             {profile.name}
           </h1>
-          <ul className="mt-5 space-y-2.5 text-[16px] leading-[1.6] text-mist-800">
-              {profile.highlights.map((h) => (
-                <li
-                  key={h.text}
-                  className="relative pl-5 before:absolute before:left-0 before:top-[0.7em] before:h-1.5 before:w-1.5 before:rounded-full before:bg-mist-400"
-                >
-                  <HighlightText h={h} />
-                  {h.sub && (
-                    <ul className="mt-1.5 space-y-1.5 text-[14.5px] text-mist-600">
-                      {h.sub.map((s) => (
-                        <li
-                          key={s.text}
-                          className="relative pl-5 before:absolute before:left-0.5 before:top-[0.8em] before:h-px before:w-2.5 before:bg-mist-300"
-                        >
-                          <HighlightText h={s} />
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </li>
-              ))}
-            </ul>
+
+          {/* roles: one per line, the org's icon marks each */}
+          <ul className="mt-6 space-y-2 text-[16px] leading-[1.6] text-mist-800">
+            {profile.highlights.map((h) => (
+              <li key={h.text}>
+                <HighlightText h={h} />
+                {h.sub && (
+                  <ul className="mt-1 space-y-1 border-l border-mist-200 pl-4 text-[14.5px] text-mist-600">
+                    {h.sub.map((s) => (
+                      <li key={s.text}>
+                        <HighlightText h={s} />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            ))}
+          </ul>
+
+          <p className="mt-6 max-w-[34rem] text-[15.5px] leading-[1.7] text-mist-600">
+            {profile.about.map((h, i) => (
+              <span key={h.text}>
+                {i > 0 && " "}
+                <Marked text={h.text} marks={h.marks ?? []} />
+              </span>
+            ))}
+          </p>
         </div>
 
         {/* headshot with the contact icons centred beneath it */}
-        <div className="flex shrink-0 flex-row items-center gap-5 sm:flex-col sm:gap-4">
+        <div className="flex shrink-0 flex-row items-center gap-5 sm:mt-2 sm:flex-col sm:gap-4">
           <Headshot />
           <SocialLinks />
         </div>
@@ -147,7 +150,7 @@ function Marked({ text, marks }: { text: string; marks: string[] }) {
     <>
       {text.split(new RegExp(`(${esc.join("|")})`)).map((part, i) =>
         marks.includes(part) ? (
-          <strong key={i} className="font-semibold">
+          <strong key={i} className="font-semibold text-mist-800">
             {part}
           </strong>
         ) : (

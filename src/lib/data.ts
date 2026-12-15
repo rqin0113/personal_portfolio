@@ -8,7 +8,7 @@ export const profile = {
   name: "Riza Qin",
   // drop a photo in /public (e.g. /headshot.jpg) and set the path here
   headshot: "/headshot.jpg" as string,
-  // the hero's bullet list; `link` turns that phrase of the text into a link
+  // the hero's list of roles; `link` turns that phrase of the text into a link
   // `icon` (in /public/logos) shows just before the linked phrase
   highlights: [
     { text: "SWE intern @ OpenText", link: { text: "OpenText", href: "https://www.opentext.com/", icon: "/logos/opentext.png" } },
@@ -20,6 +20,9 @@ export const profile = {
         { text: "leading development of the CxC 2027 website", link: { text: "CxC 2027 website", href: "https://cxc.uwdatascience.ca/" } },
       ],
     },
+  ] as Highlight[],
+  // a short paragraph under the roles; each entry is a sentence
+  about: [
     { text: "I enjoy building full-stack applications and exploring applied AI.", marks: ["full-stack applications", "applied AI"] },
     { text: "When I'm not coding, I'm usually on the curling ice, learning something new, or checking out a new restaurant." },
   ] as Highlight[],
@@ -237,8 +240,8 @@ export const projects: Project[] = [
     stack: ["Python", "CNN-LSTM", "LSTM", "React", "JavaScript"],
     image: {
       src: "/projects/weatherloo.png",
-      width: 1600,
-      height: 1000,
+      width: 1440,
+      height: 900,
       alt: "Weatherloo dashboard: HRRR CNN-corrected forecast for the Waterloo station, with current temperature, hourly forecast, precipitation and sunrise",
     },
     video: "/projects/weatherloo.webm",
