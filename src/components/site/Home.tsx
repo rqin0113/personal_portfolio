@@ -1,6 +1,6 @@
 "use client";
 
-import { ReactNode, useEffect, useRef, useState } from "react";
+import { type ComponentProps, ReactNode, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { profile, projects, type Project, type Highlight } from "@/lib/data";
@@ -64,6 +64,44 @@ function Chip({ children }: { children: ReactNode }) {
       {children}
     </span>
   );
+}
+
+/**
+ * Silent looping demo. Browsers can skip the autoPlay attribute on a first
+ * load and never retry, so also start it whenever it's on screen and ready.
+ */
+function DemoVideo(props: ComponentProps<"video">) {
+  const ref = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    let visible = false;
+    const start = () => {
+      if (!visible || document.hidden || !v.paused) return;
+      v.muted = true; // unmuted videos aren't allowed to start by themselves
+      v.play().catch(() => {}); // refused: the next event below tries again
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible) start();
+      else v.pause();
+    });
+    observer.observe(v);
+    v.addEventListener("canplay", start);
+    document.addEventListener("visibilitychange", start);
+    window.addEventListener("pageshow", start);
+    window.addEventListener("pointerdown", start);
+    return () => {
+      observer.disconnect();
+      v.removeEventListener("canplay", start);
+      document.removeEventListener("visibilitychange", start);
+      window.removeEventListener("pageshow", start);
+      window.removeEventListener("pointerdown", start);
+    };
+  }, []);
+
+  return <video ref={ref} autoPlay muted loop playsInline {...props} />;
 }
 
 // ---- sections ----
@@ -241,14 +279,10 @@ function ProjectCard({ p }: { p: Project }) {
         <div className="relative aspect-[16/10] overflow-hidden border-b border-mist-200 bg-mist-100">
           {p.image ? (
             p.video ? (
-              <video
+              <DemoVideo
                 src={p.video}
                 poster={p.image.src}
                 aria-label={p.image.alt}
-                autoPlay
-                muted
-                loop
-                playsInline
                 preload="metadata"
                 className="h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none"
               />
@@ -319,16 +353,12 @@ function ProjectModal({ p, onClose }: { p: Project; onClose: () => void }) {
   return (
     <Modal label={p.name} onClose={onClose}>
       {p.image && p.video ? (
-        <video
+        <DemoVideo
           src={p.video}
           poster={p.image.src}
           aria-label={p.image.alt}
           width={p.image.width}
           height={p.image.height}
-          autoPlay
-          muted
-          loop
-          playsInline
           className="block h-auto w-full border-b border-mist-200"
         />
       ) : p.image && (
