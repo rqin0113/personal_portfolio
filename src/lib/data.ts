@@ -11,8 +11,8 @@ export const profile = {
   // the hero's list of roles; `link` turns that phrase of the text into a link
   // `icon` (in /public/logos) shows just before the linked phrase
   highlights: [
-    { text: "SWE intern @ OpenText", link: { text: "OpenText", href: "https://www.opentext.com/", icon: "/logos/opentext.png" } },
     { text: "CS & Finance + Stats @ UWaterloo", link: { text: "UWaterloo", href: "https://uwaterloo.ca/", icon: "/logos/uwaterloo.png" } },
+    { text: "prev Developer Intern @ OpenText", link: { text: "OpenText", href: "https://www.opentext.com/", icon: "/logos/opentext.png" } },
     {
       text: "VP Development @ DSC",
       link: { text: "DSC", href: "https://www.uwdatascience.ca/", icon: "/logos/dsc.png" },
@@ -172,7 +172,7 @@ export type Project = {
   id: string;
   index: string;
   name: string;
-  status: "shipped" | "research" | "in-progress";
+  status: "shipped" | "research" | "in-progress" | "internship";
   year: string;
   tagline: string;
   problem: string;
@@ -189,6 +189,33 @@ export type Project = {
 };
 
 export const projects: Project[] = [
+  {
+    id: "opentext",
+    index: "P-05",
+    name: "OpenText Content Server Performance Testing",
+    status: "internship",
+    year: "2026",
+    tagline: "Automated load testing that separates real performance changes from environmental noise.",
+    problem:
+      "Performance results vary with factors such as time of day and browser, making it difficult to determine whether a change in response time reflects the server and workflow themselves or only the conditions of the test.",
+    approach:
+      "Our team set up two identically configured instances of OpenText Content Server, each tested under the same workload to provide a controlled comparison. Front-end and back-end services were hosted on separate VMs to help isolate the source of a slowdown. I automated login, search, document retrieval, and logout in JavaScript using LoadRunner DevWeb, measuring each step as a separate transaction and monitoring CPU and memory usage during test runs.",
+    outcome:
+      "Developed an automated test script that runs against both instances simultaneously, enabling direct performance comparison under the same conditions.",
+    metrics: [
+      { label: "scripting", value: "LoadRunner DevWeb" },
+      { label: "load runs", value: "LoadRunner Controller" },
+    ],
+    stack: ["JavaScript", "LoadRunner", "OTDS", "PowerShell", "Windows Server"],
+    image: {
+      src: "/projects/opentext.png",
+      width: 1440,
+      height: 900,
+      alt: "Slides from Riza's OpenText internship showcase: Content Server, the LoadRunner test script and transaction timings, load test graphs and a summary",
+    },
+    video: "/projects/opentext.webm",
+    accent: "cyan",
+  },
   {
     id: "easyonboard",
     index: "P-01",

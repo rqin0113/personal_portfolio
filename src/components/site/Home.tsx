@@ -251,7 +251,7 @@ function Projects() {
         id="projects-heading"
         className="mb-6 flex items-center gap-3 text-[12px] font-medium uppercase tracking-wider text-mist-500"
       >
-        Projects
+        Work and Projects
         <span aria-hidden className="h-px flex-1 bg-mist-200" />
       </h2>
       <div className="grid gap-5 sm:grid-cols-2">
