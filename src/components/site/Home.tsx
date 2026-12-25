@@ -249,13 +249,13 @@ function SocialLinks() {
 // card positions by distance from the centre: x is a % of the card's own width
 const SLOTS = [
   { x: 0, scale: 1, veil: 0, z: 30 },
-  { x: 56, scale: 0.7, veil: 0.5, z: 20 },
-  { x: 92, scale: 0.5, veil: 0.68, z: 10 },
+  { x: 40, scale: 0.72, veil: 0.5, z: 20 },
+  { x: 62, scale: 0.55, veil: 0.68, z: 10 },
 ];
-const HIDDEN = { x: 110, scale: 0.4, veil: 1, z: 0 };
+const HIDDEN = { x: 80, scale: 0.4, veil: 1, z: 0 };
 
-// shared card width: the centre card, and the details panel under it
-const CARD_W = "w-[min(46rem,80vw)]";
+// centre card width, sized so the side cards fit inside the page column
+const CARD_W = "w-[min(28rem,64vw)]";
 
 function Projects() {
   const n = projects.length;
@@ -287,100 +287,101 @@ function Projects() {
           Work and Projects
           <span aria-hidden className="h-px flex-1 bg-mist-200" />
         </h2>
-      </div>
 
-      {/* coverflow stage: every card shares one grid cell and is moved by transform */}
-      <motion.div
-        className="grid select-none place-items-center overflow-x-clip py-6"
-        style={{ touchAction: "pan-y" }}
-        onPanStart={() => (panned.current = true)}
-        onPanEnd={(_, info) => {
-          if (info.offset.x < -40) go(active + 1);
-          else if (info.offset.x > 40) go(active - 1);
-          setTimeout(() => (panned.current = false), 0);
-        }}
-      >
-        {projects.map((proj, i) => {
-          let offset = (((i - active) % n) + n) % n;
-          if (offset > n / 2) offset -= n;
-          return (
-            <CoverCard
-              key={proj.id}
-              p={proj}
-              offset={offset}
-              n={n}
-              reduceMotion={!!reduceMotion}
-              onSelect={() => {
-                if (panned.current) return;
-                if (offset === 0) setOpenId(proj.id);
-                else go(i);
-              }}
-            />
-          );
-        })}
-      </motion.div>
+        {/* coverflow stage, kept to the page column: every card shares one grid
+            cell and is moved by transform; the edges fade out */}
+        <motion.div
+          className="marquee-mask grid select-none place-items-center overflow-x-clip py-6"
+          style={{ touchAction: "pan-y" }}
+          onPanStart={() => (panned.current = true)}
+          onPanEnd={(_, info) => {
+            if (info.offset.x < -40) go(active + 1);
+            else if (info.offset.x > 40) go(active - 1);
+            setTimeout(() => (panned.current = false), 0);
+          }}
+        >
+          {projects.map((proj, i) => {
+            let offset = (((i - active) % n) + n) % n;
+            if (offset > n / 2) offset -= n;
+            return (
+              <CoverCard
+                key={proj.id}
+                p={proj}
+                offset={offset}
+                n={n}
+                reduceMotion={!!reduceMotion}
+                onSelect={() => {
+                  if (panned.current) return;
+                  if (offset === 0) setOpenId(proj.id);
+                  else go(i);
+                }}
+              />
+            );
+          })}
+        </motion.div>
 
-      {/* the centred project's summary */}
-      <div className={`mx-auto mt-4 ${CARD_W}`}>
-        <div className="flex items-center justify-between gap-4">
-          <span className="text-[12.5px] tabular-nums tracking-wider text-mist-400">
-            {String(active + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}
-          </span>
-          <div className="flex gap-2">
-            {(
-              [
-                ["previous project", -1, "M15 6l-6 6 6 6"],
-                ["next project", 1, "M9 6l6 6-6 6"],
-              ] as const
-            ).map(([label, d, path]) => (
-              <button
-                key={label}
-                type="button"
-                aria-label={label}
-                onClick={() => go(active + d)}
-                className="flex h-9 w-9 items-center justify-center border border-mist-200 text-mist-600 transition-colors hover:border-accent-blue hover:text-accent-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue/40"
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                  <path d={path} />
-                </svg>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div
-            key={p.id}
-            aria-live="polite"
-            className="mt-3"
-            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
-          >
-            <div className="flex items-baseline justify-between gap-3">
-              <h3 className="font-display text-[24px] font-medium leading-snug text-mist-900">
-                {p.name}
-              </h3>
-              <span className="shrink-0 text-[12.5px] tabular-nums text-mist-400">{p.year}</span>
-            </div>
-            <p className="mt-1.5 text-[14.5px] leading-[1.6] text-mist-600">{p.tagline}</p>
-            <div className="mt-4 flex flex-wrap gap-1.5">
-              {p.stack.map((s) => (
-                <Chip key={s}>{s}</Chip>
+        {/* the centred project's summary */}
+        <div className="mt-4">
+          <div className="flex items-center justify-between gap-4">
+            <span className="text-[12.5px] tabular-nums tracking-wider text-mist-400">
+              {String(active + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}
+            </span>
+            <div className="flex gap-2">
+              {(
+                [
+                  ["previous project", -1, "M15 6l-6 6 6 6"],
+                  ["next project", 1, "M9 6l6 6-6 6"],
+                ] as const
+              ).map(([label, d, path]) => (
+                <button
+                  key={label}
+                  type="button"
+                  aria-label={label}
+                  onClick={() => go(active + d)}
+                  className="flex h-9 w-9 items-center justify-center border border-mist-200 text-mist-600 transition-colors hover:border-accent-blue hover:text-accent-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue/40"
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                    <path d={path} />
+                  </svg>
+                </button>
               ))}
             </div>
-            {p.links && p.links.length > 0 && (
-              <div className="mt-4 flex gap-4 text-[13.5px]">
-                {p.links.map((l) => (
-                  <ExtLink key={l.href} href={l.href}>
-                    {l.label} ↗
-                  </ExtLink>
+          </div>
+
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={p.id}
+              aria-live="polite"
+              className="mt-3"
+              initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+              transition={{ duration: 0.2, ease: "easeOut" }}
+            >
+              <div className="flex items-baseline justify-between gap-3">
+                <h3 className="font-display text-[24px] font-medium leading-snug text-mist-900">
+                  {p.name}
+                </h3>
+                <span className="shrink-0 text-[12.5px] tabular-nums text-mist-400">{p.year}</span>
+              </div>
+              <p className="mt-1.5 text-[14.5px] leading-[1.6] text-mist-600">{p.tagline}</p>
+              <div className="mt-4 flex flex-wrap gap-1.5">
+                {p.stack.map((s) => (
+                  <Chip key={s}>{s}</Chip>
                 ))}
               </div>
-            )}
-          </motion.div>
-        </AnimatePresence>
+              {p.links && p.links.length > 0 && (
+                <div className="mt-4 flex gap-4 text-[13.5px]">
+                  {p.links.map((l) => (
+                    <ExtLink key={l.href} href={l.href}>
+                      {l.label} ↗
+                    </ExtLink>
+                  ))}
+                </div>
+              )}
+            </motion.div>
+          </AnimatePresence>
+        </div>
       </div>
 
       <AnimatePresence>
@@ -474,9 +475,9 @@ function CoverCard({
             e.stopPropagation();
             onSelect();
           }}
-          className="absolute bottom-0 left-0 flex items-center gap-2.5 bg-accent-blue px-3.5 py-2 text-[12px] font-medium uppercase tracking-[0.22em] text-white transition-colors hover:bg-[#2f5de0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-inset sm:gap-3.5 sm:px-6 sm:py-3.5 sm:text-[16px]"
+          className="absolute bottom-0 left-0 flex items-center gap-2 bg-accent-blue px-3 py-1.5 text-[11px] font-medium uppercase tracking-[0.22em] text-white transition-colors hover:bg-[#2f5de0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-inset sm:gap-2.5 sm:px-4 sm:py-2.5 sm:text-[13px]"
         >
-          <svg className="h-3.5 w-3.5 sm:h-5 sm:w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <svg className="h-3 w-3 sm:h-4 sm:w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7" />
           </svg>
           Details
