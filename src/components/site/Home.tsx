@@ -209,39 +209,83 @@ const ICON_PATHS = {
 } as const;
 
 function SocialLinks() {
+  const [copied, setCopied] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(profile.email);
+    } catch {
+      return; // clipboard blocked (e.g. insecure context): leave it be
+    }
+    setCopied(true);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setCopied(false), 1800);
+  };
+
   const items = [
     { label: "GitHub", href: ext(profile.github), icon: "github" as const },
     { label: "LinkedIn", href: ext(profile.linkedin), icon: "linkedin" as const },
-    { label: `Email ${profile.email}`, href: `mailto:${profile.email}`, icon: "mail" as const },
   ];
+  const btn =
+    "flex h-9 w-9 items-center justify-center rounded-full border border-mist-200 bg-mist-50 text-mist-600 transition-all duration-200 hover:-translate-y-0.5 hover:border-mist-300 hover:text-mist-900 hover:shadow-[0_4px_12px_-4px_rgba(43,42,39,0.15)]";
+
   return (
     <ul className="flex gap-2.5">
-      {items.map((it) => {
-        const isMail = it.icon === "mail";
-        return (
-          <li key={it.icon}>
-            <a
-              href={it.href}
-              target={isMail ? undefined : "_blank"}
-              rel={isMail ? undefined : "noopener noreferrer"}
-              aria-label={it.label}
-              title={isMail ? profile.email : it.label}
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-mist-200 bg-mist-50 text-mist-600 transition-all duration-200 hover:-translate-y-0.5 hover:border-mist-300 hover:text-mist-900 hover:shadow-[0_4px_12px_-4px_rgba(43,42,39,0.15)]"
+      {items.map((it) => (
+        <li key={it.icon}>
+          <a
+            href={it.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={it.label}
+            title={it.label}
+            className={btn}
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+              <path d={ICON_PATHS[it.icon]} />
+            </svg>
+          </a>
+        </li>
+      ))}
+      <li className="relative">
+        <button
+          type="button"
+          onClick={copyEmail}
+          aria-label={`Copy email address ${profile.email}`}
+          title={`Copy ${profile.email}`}
+          className={btn}
+        >
+          {copied ? (
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="m5 12.5 4.5 4.5L19 7.5" />
+            </svg>
+          ) : (
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <rect x="2.5" y="4.5" width="19" height="15" rx="2.5" />
+              <path d="m3 6.5 9 6.5 9-6.5" />
+            </svg>
+          )}
+        </button>
+        <span role="status" aria-live="polite" className="sr-only">
+          {copied ? "Email copied" : ""}
+        </span>
+        <AnimatePresence>
+          {copied && (
+            <motion.span
+              aria-hidden
+              initial={{ opacity: 0, x: "-50%", y: 4 }}
+              animate={{ opacity: 1, x: "-50%", y: 0 }}
+              exit={{ opacity: 0, x: "-50%", y: 4 }}
+              transition={{ duration: 0.15 }}
+              className="pointer-events-none absolute left-1/2 top-full mt-2 whitespace-nowrap rounded-md bg-mist-900 px-2 py-1 text-[12px] text-white"
             >
-              {isMail ? (
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                  <rect x="2.5" y="4.5" width="19" height="15" rx="2.5" />
-                  <path d="m3 6.5 9 6.5 9-6.5" />
-                </svg>
-              ) : (
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-                  <path d={ICON_PATHS[it.icon]} />
-                </svg>
-              )}
-            </a>
-          </li>
-        );
-      })}
+              Email copied
+            </motion.span>
+          )}
+        </AnimatePresence>
+      </li>
     </ul>
   );
 }
