@@ -12,8 +12,10 @@ const ext = (u: string) =>
 export function Home() {
   return (
     <div className="min-h-[100svh] bg-paper text-mist-800">
-      <main className="mx-auto max-w-[52rem] px-6 pb-20">
-        <Hero />
+      <main className="pb-20">
+        <div className="mx-auto max-w-[52rem] px-6">
+          <Hero />
+        </div>
         <Projects />
       </main>
       <Footer />
@@ -244,108 +246,252 @@ function SocialLinks() {
   );
 }
 
+// card positions by distance from the centre: x is a % of the card's own width
+const SLOTS = [
+  { x: 0, scale: 1, veil: 0, z: 30 },
+  { x: 56, scale: 0.7, veil: 0.5, z: 20 },
+  { x: 92, scale: 0.5, veil: 0.68, z: 10 },
+];
+const HIDDEN = { x: 110, scale: 0.4, veil: 1, z: 0 };
+
+// shared card width: the centre card, and the details panel under it
+const CARD_W = "w-[min(46rem,80vw)]";
+
 function Projects() {
+  const n = projects.length;
+  const [active, setActive] = useState(0);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const panned = useRef(false);
+  const reduceMotion = useReducedMotion();
+
+  const go = (i: number) => setActive(((i % n) + n) % n);
+  const p = projects[active];
+  const open = projects.find((x) => x.id === openId);
+
   return (
-    <section id="projects" aria-labelledby="projects-heading" className="scroll-mt-20">
-      <h2
-        id="projects-heading"
-        className="mb-6 flex items-center gap-3 text-[12px] font-medium uppercase tracking-wider text-mist-500"
-      >
-        Work and Projects
-        <span aria-hidden className="h-px flex-1 bg-mist-200" />
-      </h2>
-      <div className="grid gap-5 sm:grid-cols-2">
-        {projects.map((p) => (
-          <ProjectCard key={p.id} p={p} />
-        ))}
+    <section
+      id="projects"
+      aria-labelledby="projects-heading"
+      aria-roledescription="carousel"
+      className="scroll-mt-20"
+      onKeyDown={(e) => {
+        if (e.key === "ArrowLeft") go(active - 1);
+        else if (e.key === "ArrowRight") go(active + 1);
+      }}
+    >
+      <div className="mx-auto max-w-[52rem] px-6">
+        <h2
+          id="projects-heading"
+          className="mb-6 flex items-center gap-3 text-[12px] font-medium uppercase tracking-wider text-mist-500"
+        >
+          Work and Projects
+          <span aria-hidden className="h-px flex-1 bg-mist-200" />
+        </h2>
       </div>
+
+      {/* coverflow stage: every card shares one grid cell and is moved by transform */}
+      <motion.div
+        className="grid select-none place-items-center overflow-x-clip py-6"
+        style={{ touchAction: "pan-y" }}
+        onPanStart={() => (panned.current = true)}
+        onPanEnd={(_, info) => {
+          if (info.offset.x < -40) go(active + 1);
+          else if (info.offset.x > 40) go(active - 1);
+          setTimeout(() => (panned.current = false), 0);
+        }}
+      >
+        {projects.map((proj, i) => {
+          let offset = (((i - active) % n) + n) % n;
+          if (offset > n / 2) offset -= n;
+          return (
+            <CoverCard
+              key={proj.id}
+              p={proj}
+              offset={offset}
+              n={n}
+              reduceMotion={!!reduceMotion}
+              onSelect={() => {
+                if (panned.current) return;
+                if (offset === 0) setOpenId(proj.id);
+                else go(i);
+              }}
+            />
+          );
+        })}
+      </motion.div>
+
+      {/* the centred project's summary */}
+      <div className={`mx-auto mt-4 ${CARD_W}`}>
+        <div className="flex items-center justify-between gap-4">
+          <span className="text-[12.5px] tabular-nums tracking-wider text-mist-400">
+            {String(active + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}
+          </span>
+          <div className="flex gap-2">
+            {(
+              [
+                ["previous project", -1, "M15 6l-6 6 6 6"],
+                ["next project", 1, "M9 6l6 6-6 6"],
+              ] as const
+            ).map(([label, d, path]) => (
+              <button
+                key={label}
+                type="button"
+                aria-label={label}
+                onClick={() => go(active + d)}
+                className="flex h-9 w-9 items-center justify-center border border-mist-200 text-mist-600 transition-colors hover:border-accent-blue hover:text-accent-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue/40"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                  <path d={path} />
+                </svg>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={p.id}
+            aria-live="polite"
+            className="mt-3"
+            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+          >
+            <div className="flex items-baseline justify-between gap-3">
+              <h3 className="font-display text-[24px] font-medium leading-snug text-mist-900">
+                {p.name}
+              </h3>
+              <span className="shrink-0 text-[12.5px] tabular-nums text-mist-400">{p.year}</span>
+            </div>
+            <p className="mt-1.5 text-[14.5px] leading-[1.6] text-mist-600">{p.tagline}</p>
+            <div className="mt-4 flex flex-wrap gap-1.5">
+              {p.stack.map((s) => (
+                <Chip key={s}>{s}</Chip>
+              ))}
+            </div>
+            {p.links && p.links.length > 0 && (
+              <div className="mt-4 flex gap-4 text-[13.5px]">
+                {p.links.map((l) => (
+                  <ExtLink key={l.href} href={l.href}>
+                    {l.label} ↗
+                  </ExtLink>
+                ))}
+              </div>
+            )}
+          </motion.div>
+        </AnimatePresence>
+      </div>
+
+      <AnimatePresence>
+        {open && <ProjectModal p={open} onClose={() => setOpenId(null)} />}
+      </AnimatePresence>
     </section>
   );
 }
 
-function ProjectCard({ p }: { p: Project }) {
-  const [open, setOpen] = useState(false);
+function CoverCard({
+  p,
+  offset,
+  n,
+  reduceMotion,
+  onSelect,
+}: {
+  p: Project;
+  offset: number;
+  n: number;
+  reduceMotion: boolean;
+  onSelect: () => void;
+}) {
+  const isActive = offset === 0;
+  const slot = SLOTS[Math.abs(offset)] ?? HIDDEN;
+  const sign = Math.sign(offset);
+
+  // a card that wraps round from one end to the other jumps instead of
+  // sliding across the middle of the stage
+  const prev = useRef(offset);
+  const wrapped = Math.abs(offset - prev.current) > n / 2;
+  useEffect(() => {
+    prev.current = offset;
+  }, [offset]);
+
+  const transition =
+    reduceMotion || wrapped
+      ? { duration: 0 }
+      : { duration: 0.55, ease: [0.22, 1, 0.36, 1] as const };
 
   return (
-    <>
-      <article
-        onClick={() => setOpen(true)}
-        onPointerEnter={() => {
-          if (p.image) new Image().src = p.image.src;
-        }}
-        className="group flex cursor-pointer flex-col overflow-hidden rounded-xl border border-mist-200 bg-mist-50 transition-[box-shadow,border-color,transform] duration-300 hover:-translate-y-0.5 hover:border-mist-300 hover:shadow-[0_10px_30px_-12px_rgba(45,55,72,0.18)]"
-      >
-        {/* fixed-ratio thumbnail so cards line up whatever the screenshot's size */}
-        <div className="relative aspect-[16/10] overflow-hidden border-b border-mist-200 bg-mist-100">
-          {p.image ? (
-            p.video ? (
-              <DemoVideo
-                src={p.video}
-                poster={p.image.src}
-                aria-label={p.image.alt}
-                preload="metadata"
-                className="h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none"
-              />
-            ) : (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={p.image.src}
-                alt={p.image.alt}
-                width={p.image.width}
-                height={p.image.height}
-                loading="lazy"
-                decoding="async"
-                className="h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none"
-              />
-            )
+    <motion.div
+      aria-hidden={!isActive}
+      onClick={onSelect}
+      className={`relative cursor-pointer [grid-area:1/1] ${CARD_W} ${
+        isActive ? "ring-1 ring-mist-200" : "ring-1 ring-accent-blue/50"
+      } ${slot === HIDDEN ? "pointer-events-none" : ""}`}
+      style={{ zIndex: slot.z }}
+      initial={false}
+      animate={{
+        x: `${sign * slot.x}%`,
+        scale: slot.scale,
+        opacity: slot === HIDDEN ? 0 : 1,
+      }}
+      transition={transition}
+    >
+      <div className="relative aspect-[16/10] overflow-hidden bg-mist-100">
+        {p.image ? (
+          p.video && isActive ? (
+            <DemoVideo
+              src={p.video}
+              poster={p.image.src}
+              aria-label={p.image.alt}
+              preload="metadata"
+              className="h-full w-full object-cover object-top"
+            />
           ) : (
-            <div className="flex h-full items-center justify-center font-display text-[20px] text-mist-400">
-              {p.name}
-            </div>
-          )}
-        </div>
-
-        <div className="flex flex-1 flex-col p-5">
-          <div className="flex items-baseline justify-between gap-3">
-            <h3 className="font-display text-[20px] font-medium leading-snug text-mist-900">
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setOpen(true);
-                }}
-                aria-haspopup="dialog"
-                className="text-left"
-              >
-                {p.name}
-              </button>
-            </h3>
-            <span className="shrink-0 text-[12.5px] tabular-nums text-mist-400">{p.year}</span>
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={p.image.src}
+              alt={isActive ? p.image.alt : ""}
+              width={p.image.width}
+              height={p.image.height}
+              loading={Math.abs(offset) <= 1 ? "eager" : "lazy"}
+              decoding="async"
+              draggable={false}
+              className="h-full w-full object-cover object-top"
+            />
+          )
+        ) : (
+          <div className="flex h-full items-center justify-center font-display text-[20px] text-mist-400">
+            {p.name}
           </div>
-          <p className="mt-1.5 text-[14.5px] leading-[1.6] text-mist-600">{p.tagline}</p>
+        )}
 
-          <div className="mt-4 flex flex-wrap gap-1.5">
-            {p.stack.map((s) => (
-              <Chip key={s}>{s}</Chip>
-            ))}
-          </div>
+        <button
+          type="button"
+          tabIndex={isActive ? 0 : -1}
+          aria-haspopup="dialog"
+          aria-label={`Details: ${p.name}`}
+          onClick={(e) => {
+            e.stopPropagation();
+            onSelect();
+          }}
+          className="absolute bottom-0 left-0 flex items-center gap-2.5 bg-accent-blue px-3.5 py-2 text-[12px] font-medium uppercase tracking-[0.22em] text-white transition-colors hover:bg-[#2f5de0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-inset sm:gap-3.5 sm:px-6 sm:py-3.5 sm:text-[16px]"
+        >
+          <svg className="h-3.5 w-3.5 sm:h-5 sm:w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7" />
+          </svg>
+          Details
+        </button>
+      </div>
 
-          {p.links && p.links.length > 0 && (
-            <div className="mt-auto flex gap-4 pt-4 text-[13.5px]">
-              {p.links.map((l) => (
-                <span key={l.href} onClick={(e) => e.stopPropagation()}>
-                  <ExtLink href={l.href}>{l.label} ↗</ExtLink>
-                </span>
-              ))}
-            </div>
-          )}
-        </div>
-      </article>
-
-      <AnimatePresence>
-        {open && <ProjectModal p={p} onClose={() => setOpen(false)} />}
-      </AnimatePresence>
-    </>
+      {/* wash over the cards behind the centre one */}
+      <motion.div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 bg-paper"
+        initial={false}
+        animate={{ opacity: slot.veil }}
+        transition={transition}
+      />
+    </motion.div>
   );
 }
 
