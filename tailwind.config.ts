@@ -37,8 +37,6 @@ const config: Config = {
           lime: "#bef264",
           amber: "#fbbf24",
           rose: "#fb7185",
-          // the coverflow DETAILS tag, after cxc.uwdatascience.ca
-          blue: "#3b6cf6",
         },
       },
       fontFamily: {
