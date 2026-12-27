@@ -22,6 +22,24 @@
   --grid-strong: rgba(255, 255, 255, 0.09);
 }
 
+/* dark theme: follows the visitor's system setting. The mist scale is flipped,
+   so low numbers stay surfaces/borders and high numbers stay text */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: 17 21 28;
+    --mist-50: 24 29 38;
+    --mist-100: 34 41 53;
+    --mist-200: 45 53 67;
+    --mist-300: 69 80 99;
+    --mist-400: 133 145 165;
+    --mist-500: 148 160 178;
+    --mist-600: 172 183 200;
+    --mist-700: 196 205 218;
+    --mist-800: 217 224 234;
+    --mist-900: 241 244 248;
+  }
+}
+
 * {
   box-sizing: border-box;
 }

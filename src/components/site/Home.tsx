@@ -277,7 +277,7 @@ function SocialLinks() {
               animate={{ opacity: 1, x: "-50%", y: 0 }}
               exit={{ opacity: 0, x: "-50%", y: 4 }}
               transition={{ duration: 0.15 }}
-              className="pointer-events-none absolute left-1/2 top-full mt-2 whitespace-nowrap rounded-md bg-mist-900 px-2 py-1 text-[12px] text-white"
+              className="pointer-events-none absolute left-1/2 top-full mt-2 whitespace-nowrap rounded-md bg-mist-900 px-2 py-1 text-[12px] text-paper"
             >
               Email copied
             </motion.span>
