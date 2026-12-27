@@ -112,10 +112,10 @@ export const experience: Experience[] = [
     period: "Apr 2026 — Dec 2026",
     location: "Waterloo, ON",
     summary:
-      "Built ML-corrected weather forecasting tools and a platform for evaluating numerical weather prediction models.",
+      "Built the model leaderboard and forecast comparison tools for Weatherloo, a team project benchmarking and correcting weather forecasts.",
     bullets: [
-      "Developed a weather forecast evaluation platform comparing HRRR, ECMWF, and other numerical weather prediction models using RMSE against real-world observations from Waterloo and Toronto Pearson Airport.",
-      "Integrated trained CNN-LSTM and LSTM bias correction models to improve temperature and wind forecasts, building a React/JavaScript interface to visualize model performance and ML-corrected predictions.",
+      "Built a React leaderboard ranking 10+ weather forecasting methods, including HRRR, ECMWF AIFS, and GraphCast, by RMSE, MAE, bias, and anomaly correlation at 6–72 h lead times, using 2025 observations from Waterloo and Toronto Pearson Airport.",
+      "Developed a model comparison screen in React Native and TypeScript with interactive temperature and wind charts for 5 models, plus scripts that compute and validate 24 h RMSE for 4 of them from 1,000+ forecast-observation pairs each.",
     ],
   },
 ];
@@ -195,13 +195,13 @@ export const projects: Project[] = [
     name: "OpenText Content Server Performance Testing",
     status: "internship",
     year: "2026",
-    tagline: "Automated load testing that separates real performance changes from environmental noise.",
+    tagline: "Automated JavaScript performance testing for OpenText Content Server across a dual-instance, multi-VM environment.",
     problem:
       "Performance results vary with factors such as time of day and browser, making it difficult to determine whether a change in response time reflects the server and workflow themselves or only the conditions of the test.",
     approach:
       "Our team set up two identically configured instances of OpenText Content Server, each tested under the same workload to provide a controlled comparison. Front-end and back-end services were hosted on separate VMs to help isolate the source of a slowdown. I automated login, search, document retrieval, and logout in JavaScript using LoadRunner DevWeb, measuring each step as a separate transaction and monitoring CPU and memory usage during test runs.",
     outcome:
-      "Developed an automated test script that runs against both instances simultaneously, enabling direct performance comparison under the same conditions.",
+      "Automated workflows that run identical workloads on both instances concurrently, making benchmarks more reliable and reproducible by minimizing environmental confounding in performance measurements.",
     metrics: [
       { label: "scripting", value: "LoadRunner DevWeb" },
       { label: "load runs", value: "LoadRunner Controller" },
@@ -222,13 +222,13 @@ export const projects: Project[] = [
     name: "EasyOnboard",
     status: "shipped",
     year: "2026",
-    tagline: "AI onboarding assistant that answers setup questions straight from internal docs.",
+    tagline: "AI-powered enterprise onboarding assistant that answers questions from internal docs, with source citations.",
     problem:
       "New hires lose days digging through scattered documentation to figure out tool setup and access prerequisites — and generic chatbots hallucinate answers that aren't grounded in the company's actual docs.",
     approach:
-      "Built a RAG pipeline with hybrid retrieval combining BM25 and TF-IDF cosine similarity, with configurable ranking weights and tool-specific filtering. The OpenAI API is served through FastAPI to generate documentation-grounded answers with source citations, and LangGraph-based troubleshooting workflows guide users through setup diagnostics.",
+      "Built a RAG pipeline with hybrid retrieval (BM25 + TF-IDF) and the OpenAI API, served through FastAPI, to generate documentation-grounded answers. Implemented LangGraph troubleshooting workflows with configurable retrieval ranking, tool-specific filtering, and fallback handling for unsupported queries.",
     outcome:
-      "An enterprise onboarding assistant that cites its sources, falls back gracefully on unsupported or incomplete information, and identifies documented access prerequisites.",
+      "An enterprise onboarding assistant that cites its sources, guides users through troubleshooting, and falls back gracefully when the docs don't cover a question.",
     metrics: [
       { label: "retrieval", value: "BM25 + TF-IDF" },
       { label: "workflows", value: "LangGraph" },
@@ -255,16 +255,16 @@ export const projects: Project[] = [
     year: "2026",
     tagline: "ML-corrected weather forecasts for Waterloo and Toronto, built with WAT.ai.",
     problem:
-      "Numerical weather prediction models like HRRR and ECMWF carry systematic local biases, and it's hard to tell which model to trust for a given place without checking it against what actually happened.",
+      "Weather models like HRRR and ECMWF AIFS carry systematic local biases, and it's hard to tell which one to trust for a given place without checking it against what actually happened.",
     approach:
-      "Built a forecast evaluation platform that scores HRRR, ECMWF and other models by RMSE against real-world observations from Waterloo and Toronto Pearson Airport, then integrated trained CNN-LSTM and LSTM bias-correction models for temperature and wind.",
+      "Our team benchmarks 10+ forecasting methods against 2025 observations from Waterloo and Toronto Pearson Airport, and trains a CNN that corrects HRRR at each station. I built the React leaderboard that ranks methods by RMSE, MAE, bias, and anomaly correlation across 6–72 h forecast horizons, redesigned the dashboard UI, and developed the forecast app's interactive 5-model comparison screen in React Native and TypeScript, along with automated pipelines that compute and validate 24 h RMSE from 1,000+ forecast-observation pairs per model.",
     outcome:
-      "A React interface that visualizes how each model performs and shows the ML-corrected predictions side by side with the originals.",
+      "A benchmarking dashboard and a forecast app serving live CNN-corrected forecasts. On unseen 2025 data, the team's CNN cut temperature RMSE against raw HRRR by 19% in Waterloo and 32% at Toronto Pearson.",
     metrics: [
-      { label: "models", value: "HRRR · ECMWF" },
-      { label: "correction", value: "CNN-LSTM" },
+      { label: "models", value: "HRRR · AIFS · GraphCast" },
+      { label: "correction", value: "CNN" },
     ],
-    stack: ["Python", "CNN-LSTM", "LSTM", "React", "JavaScript"],
+    stack: ["React", "JavaScript", "React Native", "TypeScript", "Python", "CNN"],
     links: [
       { label: "GitHub", href: "https://github.com/weatherloo/weatherloo-internal" },
     ],
@@ -283,13 +283,13 @@ export const projects: Project[] = [
     name: "SocialScript",
     status: "shipped",
     year: "2026",
-    tagline: "LLM-powered conversational simulation for autistic youth.",
+    tagline: "LLM-powered training platform for autistic youth to practice workplace communication.",
     problem:
       "Autistic youth often have few low-stakes spaces to rehearse the messy, unscripted social interactions of work and school. Static role-play scripts can't adapt — and a wrong response in real life is hard to take back.",
     approach:
-      "Built a Gemini 2.5–driven dialogue engine that generates adaptive workplace scenarios, paired with a FastAPI orchestration layer that runs prompt-engineered agents and ElevenLabs TTS for voice. An AI feedback loop replays each interaction with structured behavioral notes; a journaling layer captures reflection signals that personalize the next scenario.",
+      "Used Google Gemini 2.5 to simulate workplace conversations, and engineered multi-turn conversational feedback and replay workflows with FastAPI, prompt-engineered agents, and ElevenLabs TTS for real-time AI-driven voice interactions.",
     outcome:
-      "Submitted to Hack The Globe with an end-to-end product enabling practice of 10+ workplace communication scenarios: multi-turn conversational simulation, real-time voice interaction, and structured feedback for reflection.",
+      "An end-to-end platform submitted to Hack The Globe, with 10+ workplace communication scenarios to practice, real-time voice interaction, and feedback and replay after each conversation.",
     metrics: [
       { label: "model", value: "Gemini 2.5" },
       { label: "voice", value: "ElevenLabs" },
@@ -319,7 +319,7 @@ export const projects: Project[] = [
     problem:
       "Helly's Theorem characterizes when a family of convex sets shares a common point — a deceptively simple statement with deep consequences for high-dimensional geometry and optimization.",
     approach:
-      "Conducted research under the supervision of Dr. Mathieu Rundström (Dec 2025 – Apr 2026), studying intersection structure in high-dimensional convex sets and connecting classical results to modern optimization problems.",
+      "Conducted research on Helly's Theorem under the supervision of Dr. Mathieu Rundström (Dec 2025 – Apr 2026), exploring intersection properties in high-dimensional geometry and their applications to optimization.",
     outcome:
       "Delivered a research presentation on Helly's Theorem and its applications to optimization.",
     metrics: [
